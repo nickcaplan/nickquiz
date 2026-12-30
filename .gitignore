@@ -1,0 +1,5 @@
+tools/.dump.html
+tools/.selftest.html
+.selftest.html
+.DS_Store
+node_modules/

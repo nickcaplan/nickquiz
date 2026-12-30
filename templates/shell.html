@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}} {{year}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#0d1512">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="{{base}}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{{base}}favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{{base}}apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Websites by Nick">
+<meta property="og:title" content="{{title}} {{year}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{site}}">
+<meta property="og:image" content="{{site}}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="{{base}}assets/styles.css">
+<script>document.documentElement.className=document.documentElement.className.replace('no-js','js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the questions</a>
+
+<header class="masthead">
+  <p class="eyebrow">{{eyebrow}}</p>
+  <h1>The quiz</h1>
+  <p class="standfirst">{{intro}}</p>
+  <p class="facts">{{facts}}</p>
+</header>
+
+<nav class="rounds" aria-label="Rounds">
+  <ul class="chips">
+{{chips}}
+  </ul>
+</nav>
+
+<main id="main">
+{{body}}
+</main>
+
+<footer class="foot">
+  <p class="sheet"><a href="{{sheetUrl}}" target="_blank" rel="noopener">{{sheetLabel}}<span class="ext" aria-hidden="true"> ↗</span></a></p>
+  <p class="credit"><a href="https://websitesbynick.co.uk"><img src="{{base}}assets/nick-128.jpg" width="32" height="32" alt="" loading="lazy">Made by Nick</a></p>
+</footer>
+
+<script src="{{base}}quizzes/{{slug}}.js"></script>
+<script src="{{base}}assets/app.js"></script>
+</body>
+</html>
