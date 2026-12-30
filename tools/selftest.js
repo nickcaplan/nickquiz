@@ -28,16 +28,22 @@
     var o = first.open;
     first.open = false;
     log('single question toggle', o === true && first.open === false);
-    window.scrollTo(0, document.getElementById('r4').offsetTop + 10);
+    var barEl = document.querySelector('.rounds');
+    var barH = Math.round(barEl.getBoundingClientRect().height);
+    var margin = parseInt(getComputedStyle(document.getElementById('r4')).scrollMarginTop, 10);
+    log('jump offset equals sticky height', Math.abs(margin - barH) <= 1, 'scroll-margin ' + margin + 'px, bar ' + barH + 'px');
+    window.scrollTo({ top: document.getElementById('r4').offsetTop + 10, behavior: 'instant' });
     window.dispatchEvent(new Event('scroll'));
   });
 
   setTimeout(function () {
-    safe(function () {
-      var cur = document.querySelector('.chip[aria-current="true"]');
-      log('current chip after scrolling to round 4', !!cur && cur.getAttribute('data-chip') === 'r4', cur ? 'marked ' + cur.getAttribute('data-chip') : 'none marked');
-    });
+    /* the spy runs on requestAnimationFrame, so nudge it and give it a frame before reading */
+    window.dispatchEvent(new Event('scroll'));
     setTimeout(function () {
+      safe(function () {
+        var cur = document.querySelector('.chip[aria-current="true"]');
+        log('current chip after scrolling to round 4', !!cur && cur.getAttribute('data-chip') === 'r4', cur ? 'marked ' + cur.getAttribute('data-chip') : 'none marked');
+      });
       safe(function () {
         function rgb(c) { var m = String(c).match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; }
         function lum(v) { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
@@ -63,8 +69,21 @@
         pair('active chip', document.querySelector('.chip[aria-current="true"]'));
         pair('question number', document.querySelector('.q .qn'));
         log('no horizontal overflow', document.documentElement.scrollWidth <= window.innerWidth + 1, document.documentElement.scrollWidth + 'px content vs ' + window.innerWidth + 'px viewport');
+        var sheetLink = document.querySelector('.sheet a');
+        var creditLink = document.querySelector('.credit a');
+        log('answer sheet opens in a new tab', sheetLink && sheetLink.target === '_blank');
+        log('credit opens in a new tab', creditLink && creditLink.target === '_blank');
+        var creditBox = creditLink ? creditLink.getBoundingClientRect() : null;
+        log('credit tap target at least 44px', !!creditBox && creditBox.height >= 44, creditBox ? Math.round(creditBox.height) + 'px tall' : 'missing');
+        var sheetStyle = sheetLink ? getComputedStyle(sheetLink) : null;
+        log('footer links are not underlined', !!sheetStyle && sheetStyle.textDecorationLine === 'none' && sheetStyle.borderBottomWidth === '0px');
+        var row = document.querySelector('.chips');
+        if (row) {
+          var wrapped = row.scrollHeight > row.clientHeight + 4;
+          log('chip row is one row at this width', !wrapped || window.innerWidth < 720, 'row ' + row.clientHeight + 'px of ' + row.scrollHeight + 'px content');
+        }
       });
       done();
-    }, 200);
-  }, 200);
+    }, 300);
+  }, 400);
 })();

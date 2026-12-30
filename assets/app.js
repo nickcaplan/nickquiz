@@ -9,6 +9,36 @@
 
   var rounds = Array.prototype.slice.call(document.querySelectorAll('section.round'));
   var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var bar = document.querySelector('.rounds');
+  var chipRow = document.querySelector('.chips');
+
+  /* --- one number for the sticky row, used by the jump offset and the scroll spy --- */
+  function barHeight() {
+    return bar ? Math.round(bar.getBoundingClientRect().height) : 0;
+  }
+  function syncBarHeight() {
+    if (!bar) return;
+    document.documentElement.style.setProperty('--bar-h', barHeight() + 'px');
+  }
+  syncBarHeight();
+  if (window.ResizeObserver && bar) {
+    new ResizeObserver(syncBarHeight).observe(bar);
+  }
+  window.addEventListener('resize', syncBarHeight);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(syncBarHeight); }
+
+  /* --- soften the cut pill at the edges of the sideways-scrolling row --- */
+  function syncFades() {
+    if (!chipRow) return;
+    var max = chipRow.scrollWidth - chipRow.clientWidth;
+    chipRow.classList.toggle('can-left', chipRow.scrollLeft > 2);
+    chipRow.classList.toggle('can-right', max > 2 && chipRow.scrollLeft < max - 2);
+  }
+  if (chipRow) {
+    chipRow.addEventListener('scroll', syncFades, { passive: true });
+    window.addEventListener('resize', syncFades);
+    syncFades();
+  }
 
   /* --- reveal a whole round (quizmaster scanning answers) --- */
   document.querySelectorAll('.reveal-round').forEach(function (btn) {
@@ -38,8 +68,7 @@
   document.querySelectorAll('details.q').forEach(function (d) {
     d.addEventListener('toggle', function () {
       if (!d.open) return;
-      var bar = document.querySelector('.rounds');
-      var barH = bar ? bar.getBoundingClientRect().height : 0;
+      var barH = barHeight();
       var rect = d.querySelector('summary').getBoundingClientRect();
       var viewport = window.innerHeight;
       if (rect.top < barH || rect.bottom > viewport) {
@@ -61,37 +90,31 @@
   }
 
   function nearestRound() {
-    var bar = document.querySelector('.rounds');
-    var offset = (bar ? bar.getBoundingClientRect().height : 0) + 12;
+    var offset = barHeight();
     var best = rounds[0];
     var atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 4;
     if (atBottom) return rounds[rounds.length - 1];
     rounds.forEach(function (s) {
-      if (s.getBoundingClientRect().top - offset <= 0) best = s;
+      /* a jump puts the section top level with the sticky row, so 1px of slack marks it current */
+      if (s.getBoundingClientRect().top - offset <= 1) best = s;
     });
     return best;
   }
 
-  var ticking = false;
+  /* Cheap enough to run straight off the scroll event: nine rect reads, no layout writes. */
   function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(function () {
-      var s = nearestRound();
-      if (s) {
-        setCurrent(s.id);
-        var chip = chips.filter(function (c) { return c.getAttribute('data-chip') === s.id; })[0];
-        if (chip && chip.parentNode) {
-          var row = chip.parentNode.parentNode;
-          var box = chip.getBoundingClientRect();
-          var rowBox = row.getBoundingClientRect();
-          if (box.left < rowBox.left || box.right > rowBox.right) {
-            row.scrollTo({ left: chip.offsetLeft - 16, behavior: reduced() ? 'auto' : 'smooth' });
-          }
-        }
+    var s = nearestRound();
+    if (!s) return;
+    setCurrent(s.id);
+    var chip = chips.filter(function (c) { return c.getAttribute('data-chip') === s.id; })[0];
+    if (chip && chip.parentNode) {
+      var row = chip.parentNode.parentNode;
+      var box = chip.getBoundingClientRect();
+      var rowBox = row.getBoundingClientRect();
+      if (box.left < rowBox.left || box.right > rowBox.right) {
+        row.scrollTo({ left: chip.offsetLeft - 16, behavior: reduced() ? 'auto' : 'smooth' });
       }
-      ticking = false;
-    });
+    }
   }
 
   function reduced() {
