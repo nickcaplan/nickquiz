@@ -177,7 +177,12 @@ main {
   font-weight: 600;
   cursor: pointer;
 }
-.js .reveal-round { display: inline-flex; align-items: center; }
+.js .reveal-round { display: inline-grid; align-items: center; }
+/* The live label and the other state's label share one cell, so swapping the
+   words never changes the button's width. */
+.reveal-round .rl,
+.reveal-round .rl-ghost { grid-area: 1 / 1; }
+.reveal-round .rl-ghost { visibility: hidden; }
 .reveal-round:hover { border-color: var(--accent); color: var(--accent-soft); }
 
 /* ---------- question cards ---------- */
@@ -278,6 +283,17 @@ main {
   border-top: 0;
   font-size: 1rem;
   line-height: 1.35;
+}
+
+/* Small or short phones: the revealed round still has to fit without a scroll. */
+@media (max-width: 340px), (max-height: 620px) {
+  .round.is-open-all .q { grid-template-columns: 44px 1fr; }
+  .round.is-open-all .q summary { padding: 4px 6px 4px 8px; }
+  .round.is-open-all .a { padding: 4px 10px 4px 0; }
+  .round.is-open-all .a p { padding-top: 2px; font-size: 0.95rem; line-height: 1.2; }
+  .round.is-open-all .qs { gap: 5px; }
+  /* The blurb is context for the questions; with the answers up, the space is better spent on them. */
+  .round.is-open-all .round-head .blurb { display: none; }
 }
 
 /* ---------- next ---------- */

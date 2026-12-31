@@ -52,15 +52,28 @@
     function sync() {
       var allOpen = items.every(function (d) { return d.open; });
       btn.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
-      btn.textContent = allOpen ? closeLabel : openLabel;
+      /* Both labels stay in the button so its width never moves when the label swaps. */
+      var live = btn.querySelector('.rl');
+      var ghost = btn.querySelector('.rl-ghost');
+      if (live) live.textContent = allOpen ? closeLabel : openLabel;
+      if (ghost) ghost.textContent = allOpen ? openLabel : closeLabel;
       /* Revealed all: show the answers, not the questions, so the round fits on screen. */
       section.classList.toggle('is-open-all', allOpen);
     }
-    btn.textContent = openLabel;
+    if (!btn.querySelector('.rl')) btn.textContent = openLabel;
     btn.addEventListener('click', function () {
       var open = btn.getAttribute('aria-expanded') !== 'true';
       items.forEach(function (d) { d.open = open; });
       sync();
+      if (!open) return;
+      /* Revealed: put the round at the top of the screen so the answers are in
+         view straight away rather than below the fold. */
+      var head = section.querySelector('.round-head') || section;
+      var headTop = head.getBoundingClientRect().top;
+      var lastBottom = items[items.length - 1].getBoundingClientRect().bottom;
+      if (headTop < barHeight() || lastBottom > window.innerHeight) {
+        window.scrollTo({ top: Math.max(0, window.scrollY + headTop - barHeight() - 6), behavior: 'instant' });
+      }
     });
     items.forEach(function (d) { d.addEventListener('toggle', sync); });
     sync();

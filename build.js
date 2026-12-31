@@ -57,7 +57,7 @@ const rounds = Q.rounds.map((r) => {
         <p class="kicker">Round ${r.n} of ${Q.rounds.length}</p>
         <h2 id="${r.id}-h">${esc(r.title)}</h2>
         <p class="blurb">${esc(r.blurb)}</p>
-        <button type="button" class="reveal-round" data-reveal="${r.id}" aria-expanded="false">Reveal all ${numberWord(r.questions.length)}</button>
+        <button type="button" class="reveal-round" data-reveal="${r.id}" aria-expanded="false"><span class="rl">Reveal all ${numberWord(r.questions.length)}</span><span class="rl-ghost" aria-hidden="true">Hide all ${numberWord(r.questions.length)}</span></button>
       </div>
       <ol class="qs">
 ${r.questions.map((q) => question(q)).join('\n')}

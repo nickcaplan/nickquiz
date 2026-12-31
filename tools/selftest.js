@@ -31,7 +31,7 @@
     r1btn.click();
     var last = r1items[r1items.length - 1].getBoundingClientRect();
     log('revealed round fits on screen', last.bottom <= window.innerHeight,
-      'last answer ends at ' + Math.round(last.bottom) + 'px of ' + window.innerHeight);
+      'last answer ends at ' + Math.round(last.bottom) + 'px of ' + window.innerHeight + ' (viewport ' + window.innerWidth + ' wide)');
     log('revealed round hides the question lines', getComputedStyle(r1.querySelector('.qt')).display === 'none',
       'question line display ' + getComputedStyle(r1.querySelector('.qt')).display);
     r1btn.click();
@@ -98,7 +98,37 @@
           log('chip row is one row at this width', !wrapped || window.innerWidth < 720, 'row ' + row.clientHeight + 'px of ' + row.scrollHeight + 'px content');
         }
       });
-      done();
+      /* Headless Chrome will not open a window narrower than about 500px, so the
+         small-phone case runs in a 320x568 iframe, where media queries see 320. */
+      var frame = document.createElement('iframe');
+      frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:568px;border:0';
+      frame.src = 'index.html';
+      frame.onload = function () {
+        try {
+          var fdoc = frame.contentDocument, fwin = frame.contentWindow;
+          var sec = fdoc.getElementById('r1');
+          sec.querySelector('.reveal-round').click();
+          var items = [].slice.call(sec.querySelectorAll('details.q'));
+          var last = items[items.length - 1].getBoundingClientRect();
+          log('revealed round fits a 320x568 phone', last.bottom <= fwin.innerHeight,
+            'last answer ends at ' + Math.round(last.bottom) + 'px of ' + fwin.innerHeight + ' (viewport ' + fwin.innerWidth + ')');
+          var qn = sec.querySelector('.qn').getBoundingClientRect();
+          var ans = sec.querySelector('.a p').getBoundingClientRect();
+          log('answer clears the question number on a 320px phone', ans.left - qn.right >= 6,
+            'gap ' + Math.round(ans.left - qn.right) + 'px');
+          var btn = fdoc.querySelector('.reveal-round');
+          var wideOpen = btn.getBoundingClientRect().width;
+          btn.click();
+          var wideShut = btn.getBoundingClientRect().width;
+          log('reveal button keeps its width when the label swaps', Math.abs(wideOpen - wideShut) < 0.5,
+            wideOpen.toFixed(2) + 'px vs ' + wideShut.toFixed(2) + 'px');
+        } catch (e) {
+          out.push('ERROR small-phone checks: ' + e.message);
+        }
+        frame.remove();
+        done();
+      };
+      document.body.appendChild(frame);
     }, 300);
   }, 400);
 })();
