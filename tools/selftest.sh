@@ -11,10 +11,12 @@ js = open('tools/selftest.js', encoding='utf-8').read()
 html = html.replace('</body>', '<script>' + js + '</script></body>')
 open('.selftest.html', 'w', encoding='utf-8').write(html)
 PY
-for w in 390 1280; do
-  echo "=== width $w"
+# width:height - a small phone, an ordinary phone, a desktop.
+for wh in 320:568 390:844 1280:900; do
+  w=${wh%%:*}; h=${wh##*:}
+  echo "=== width $w x $h"
   "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars --virtual-time-budget=4000 \
-    --window-size=$w,900 --dump-dom "file://$(pwd)/.selftest.html" 2>/dev/null > tools/.dump.html
+    --allow-file-access-from-files --window-size=$w,$h --dump-dom "file://$(pwd)/.selftest.html" 2>/dev/null > tools/.dump.html
   python3 - "$w" <<'PY' || fail=1
 import re, sys, html
 s = open('tools/.dump.html', encoding='utf-8').read()

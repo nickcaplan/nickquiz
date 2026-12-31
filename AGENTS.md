@@ -18,6 +18,8 @@
   metres, kilograms, litres or Celsius in a question, an answer or the copy.
 - Ordinals are numerals with their suffix: 1st, 2nd, 3rd, 21st. Never "first" or
   "second" spelled out, and never a bare "one" or "two" where an ordinal is meant.
+  Dates and positions carry the suffix too: 1st January 2026, not 1 January; the
+  21st member, not the 21 member.
 - `node tools/checks.js` fails the build on metric units or ordinal words, so both
   rules hold for every future quiz, not just this one.
 - Every page needs a favicon, a home-screen icon and a share card with the

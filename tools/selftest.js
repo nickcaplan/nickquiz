@@ -16,13 +16,35 @@
     btns.forEach(function (b) {
       var sec = document.getElementById(b.getAttribute('data-reveal'));
       var items = [].slice.call(sec.querySelectorAll('details.q'));
+      var labelBefore = (b.querySelector('.rl') || b).textContent.trim();
       b.click();
       var opened = items.filter(function (d) { return d.open; }).length;
-      log('reveal all ' + sec.id, opened === items.length, opened + '/' + items.length + ' open, label "' + b.textContent + '"');
+      var labelOpen = (b.querySelector('.rl') || b).textContent.trim();
+      log('reveal all ' + sec.id, opened === items.length, opened + '/' + items.length + ' open, label "' + labelOpen + '"');
+      log('label swaps to Hide on ' + sec.id, /^Hide all /.test(labelOpen) && labelOpen !== labelBefore,
+        '"' + labelBefore + '" -> "' + labelOpen + '"');
       b.click();
       var still = items.filter(function (d) { return d.open; }).length;
-      log('hide all ' + sec.id, still === 0, still + ' still open, label "' + b.textContent + '"');
+      var labelShut = (b.querySelector('.rl') || b).textContent.trim();
+      log('hide all ' + sec.id, still === 0, still + ' still open, label "' + labelShut + '"');
+      log('label swaps back to Reveal on ' + sec.id, labelShut === labelBefore,
+        '"' + labelOpen + '" -> "' + labelShut + '"');
     });
+    /* Revealing a whole round puts the answers in the space the questions took,
+       so the round fits on the screen the reader is already looking at. */
+    var r1 = document.getElementById('r1');
+    var r1btn = r1.querySelector('.reveal-round');
+    var r1items = [].slice.call(r1.querySelectorAll('details.q'));
+    r1btn.click();
+    var last = r1items[r1items.length - 1].getBoundingClientRect();
+    log('revealed round fits on screen', last.bottom <= window.innerHeight,
+      'last answer ends at ' + Math.round(last.bottom) + 'px of ' + window.innerHeight + ' (viewport ' + window.innerWidth + ' wide)');
+    log('revealed round hides the question lines', getComputedStyle(r1.querySelector('.qt')).display === 'none',
+      'question line display ' + getComputedStyle(r1.querySelector('.qt')).display);
+    r1btn.click();
+    log('hiding all brings the questions back', getComputedStyle(r1.querySelector('.qt')).display !== 'none',
+      'question line display ' + getComputedStyle(r1.querySelector('.qt')).display);
+
     var first = document.querySelector('details.q');
     first.open = true;
     var o = first.open;
@@ -83,7 +105,43 @@
           log('chip row is one row at this width', !wrapped || window.innerWidth < 720, 'row ' + row.clientHeight + 'px of ' + row.scrollHeight + 'px content');
         }
       });
-      done();
+      /* Headless Chrome will not open a window narrower than about 500px, so the
+         small-phone case runs in a 320x568 iframe, where media queries see 320. */
+      var frame = document.createElement('iframe');
+      frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:568px;border:0';
+      frame.src = 'index.html';
+      frame.onload = function () {
+        try {
+          var fdoc = frame.contentDocument, fwin = frame.contentWindow;
+          var sec = fdoc.getElementById('r1');
+          var head = sec.querySelector('.round-head');
+          var btnEl = sec.querySelector('.reveal-round');
+          var relBefore = btnEl.getBoundingClientRect().top - head.getBoundingClientRect().top;
+          btnEl.click();
+          var relAfter = btnEl.getBoundingClientRect().top - head.getBoundingClientRect().top;
+          log('revealing does not move the button on a 320px phone', Math.abs(relAfter - relBefore) <= 1,
+            'button moved ' + Math.round(relAfter - relBefore) + 'px');
+          var items = [].slice.call(sec.querySelectorAll('details.q'));
+          var last = items[items.length - 1].getBoundingClientRect();
+          log('revealed round fits a 320x568 phone', last.bottom <= fwin.innerHeight,
+            'last answer ends at ' + Math.round(last.bottom) + 'px of ' + fwin.innerHeight + ' (viewport ' + fwin.innerWidth + ')');
+          var qn = sec.querySelector('.qn').getBoundingClientRect();
+          var ans = sec.querySelector('.a p').getBoundingClientRect();
+          log('answer clears the question number on a 320px phone', ans.left - qn.right >= 6,
+            'gap ' + Math.round(ans.left - qn.right) + 'px');
+          var btn = fdoc.querySelector('.reveal-round');
+          var wideOpen = btn.getBoundingClientRect().width;
+          btn.click();
+          var wideShut = btn.getBoundingClientRect().width;
+          log('reveal button keeps its width when the label swaps', Math.abs(wideOpen - wideShut) < 0.5,
+            wideOpen.toFixed(2) + 'px vs ' + wideShut.toFixed(2) + 'px');
+        } catch (e) {
+          out.push('ERROR small-phone checks: ' + e.message);
+        }
+        frame.remove();
+        done();
+      };
+      document.body.appendChild(frame);
     }, 300);
   }, 400);
 })();
