@@ -23,6 +23,21 @@
       var still = items.filter(function (d) { return d.open; }).length;
       log('hide all ' + sec.id, still === 0, still + ' still open, label "' + b.textContent + '"');
     });
+    /* Revealing a whole round puts the answers in the space the questions took,
+       so the round fits on the screen the reader is already looking at. */
+    var r1 = document.getElementById('r1');
+    var r1btn = r1.querySelector('.reveal-round');
+    var r1items = [].slice.call(r1.querySelectorAll('details.q'));
+    r1btn.click();
+    var last = r1items[r1items.length - 1].getBoundingClientRect();
+    log('revealed round fits on screen', last.bottom <= window.innerHeight,
+      'last answer ends at ' + Math.round(last.bottom) + 'px of ' + window.innerHeight);
+    log('revealed round hides the question lines', getComputedStyle(r1.querySelector('.qt')).display === 'none',
+      'question line display ' + getComputedStyle(r1.querySelector('.qt')).display);
+    r1btn.click();
+    log('hiding all brings the questions back', getComputedStyle(r1.querySelector('.qt')).display !== 'none',
+      'question line display ' + getComputedStyle(r1.querySelector('.qt')).display);
+
     var first = document.querySelector('details.q');
     first.open = true;
     var o = first.open;

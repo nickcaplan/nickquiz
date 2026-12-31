@@ -53,6 +53,8 @@
       var allOpen = items.every(function (d) { return d.open; });
       btn.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
       btn.textContent = allOpen ? closeLabel : openLabel;
+      /* Revealed all: show the answers, not the questions, so the round fits on screen. */
+      section.classList.toggle('is-open-all', allOpen);
     }
     btn.textContent = openLabel;
     btn.addEventListener('click', function () {

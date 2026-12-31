@@ -254,6 +254,32 @@ main {
   color: var(--accent-soft);
 }
 
+/* ---------- reveal-all: answers first, no scrolling to find them ---------- */
+/* With the whole round revealed the questions are not what the quizmaster needs
+   on screen; the answers are. Hide the question line and the chevron so five
+   answers fit in the space the questions took. Tapping any card, or Hide all,
+   puts the questions back. */
+.round.is-open-all .q {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  align-items: start;
+}
+.round.is-open-all .qt,
+.round.is-open-all .chev { display: none; }
+.round.is-open-all .q summary {
+  grid-template-columns: 26px;
+  min-height: 0;
+  padding: 10px 12px 10px 12px;
+}
+.round.is-open-all .a { padding: 10px 14px 10px 0; }
+
+.round.is-open-all .a p {
+  padding-top: 4px;
+  border-top: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
 /* ---------- next ---------- */
 
 .next {
