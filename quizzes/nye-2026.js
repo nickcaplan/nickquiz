@@ -4,7 +4,7 @@ window.QUIZ = {
   "year": "2026",
   "eyebrow": "New Year's Eve 2026",
   "site": "https://nickquiz.websitesbynick.co.uk/",
-  "intro": "Seven rounds of six. Tap a question to reveal its answer.",
+  "intro": "Seven rounds of five. Tap a question to reveal its answer.",
   "rounds": [
     {
       "n": 1,
@@ -20,12 +20,12 @@ window.QUIZ = {
         },
         {
           "n": 2,
-          "q": "Which NASA mission flew four astronauts around the Moon in April 2026, the first crewed trip beyond low Earth orbit since Apollo 17 in 1972?",
+          "q": "Which NASA mission flew four astronauts around the Moon in April 2026, the 1st crewed trip beyond low Earth orbit since Apollo 17 in 1972?",
           "a": "Artemis II. It splashed down in the Pacific on 10 April."
         },
         {
           "n": 3,
-          "q": "Which country won the 2026 World Cup, the first tournament with 48 teams?",
+          "q": "Which country won the 2026 World Cup, the 1st tournament with 48 teams?",
           "a": "Spain, beating Argentina 1-0 in extra time."
         },
         {
@@ -37,11 +37,6 @@ window.QUIZ = {
           "n": 5,
           "q": "Which Winter Olympics gold medallist won Strictly Come Dancing in December 2026?",
           "a": "Tabby Stoecker, the skeleton racer, with her partner Mark Karmalita."
-        },
-        {
-          "n": 6,
-          "q": "Whose Last Christmas became the first song ever to be the UK Christmas number one three times?",
-          "a": "Wham!. It topped the chart on 25 December 2026, ten years to the day since George Michael died."
         }
       ]
     },
@@ -50,35 +45,30 @@ window.QUIZ = {
       "id": "r2",
       "short": "2027",
       "title": "What will happen in 2027",
-      "blurb": "Already in the diary for 2027, plus two to argue about at the end of the round.",
+      "blurb": "Already in the diary for 2027.",
       "questions": [
         {
           "n": 1,
-          "q": "Which country hosts the 2027 Eurovision Song Contest in May?",
-          "a": "Bulgaria, in Burgas, after winning in 2026."
-        },
-        {
-          "n": 2,
-          "q": "The 2027 Rugby World Cup is the first with 24 teams. Which country hosts it?",
+          "q": "The 2027 Rugby World Cup is the 1st with 24 teams. Which country hosts it?",
           "a": "Australia. The opening match is in Perth and the final in Sydney."
         },
         {
-          "n": 3,
-          "q": "The 2027 Women's World Cup is the first held in South America. Which country hosts it?",
+          "n": 2,
+          "q": "The 2027 Women's World Cup is the 1st held in South America. Which country hosts it?",
           "a": "Brazil. The Maracanã in Rio hosts both the opening match and the final."
         },
         {
-          "n": 4,
+          "n": 3,
           "q": "Which country holds a presidential election on 11 April 2027?",
           "a": "France."
         },
         {
-          "n": 5,
-          "q": "The 2027 Cricket World Cup is hosted by South Africa, Zimbabwe and which third country?",
+          "n": 4,
+          "q": "The 2027 Cricket World Cup is hosted by South Africa, Zimbabwe and which 3rd country?",
           "a": "Namibia."
         },
         {
-          "n": 6,
+          "n": 5,
           "q": "A total solar eclipse crosses southern Spain and North Africa on 2 August 2027. Roughly how long does totality last at its longest: two, four or six minutes?",
           "a": "Six minutes, about 6 minutes 22 seconds, near Luxor in Egypt. It is the longest over land this century."
         }
@@ -113,11 +103,6 @@ window.QUIZ = {
         },
         {
           "n": 5,
-          "q": "What does MMR stand for?",
-          "a": "Measles, mumps and rubella."
-        },
-        {
-          "n": 6,
           "q": "What is an infectious disease called when it passes from animals to humans?",
           "a": "A zoonosis. Ebola and salmonellosis are both examples."
         }
@@ -137,26 +122,21 @@ window.QUIZ = {
         },
         {
           "n": 2,
-          "q": "Which land animal is the fastest?",
-          "a": "The cheetah, at around 93 to 104 km/h."
-        },
-        {
-          "n": 3,
           "q": "How many hearts does an octopus have?",
           "a": "Three. One main heart and two that pump blood through the gills."
         },
         {
-          "n": 4,
+          "n": 3,
           "q": "Which scaly anteater is the most trafficked mammal in the world?",
           "a": "The pangolin."
         },
         {
-          "n": 5,
+          "n": 4,
           "q": "Which bird has the longest wingspan of any living bird?",
-          "a": "The wandering albatross, up to about 3.7 metres."
+          "a": "The wandering albatross, up to about 12 feet."
         },
         {
-          "n": 6,
+          "n": 5,
           "q": "Which is the only mammal capable of sustained flight?",
           "a": "The bat."
         }
@@ -193,11 +173,6 @@ window.QUIZ = {
           "n": 5,
           "q": "Which Salman Rushdie novel won the Booker Prize in 1981 and the Booker of Bookers in 1993?",
           "a": "Midnight's Children."
-        },
-        {
-          "n": 6,
-          "q": "Which Brontë sister wrote Wuthering Heights, first published in 1847 under the name Ellis Bell?",
-          "a": "Emily Brontë."
         }
       ]
     },
@@ -230,11 +205,6 @@ window.QUIZ = {
         },
         {
           "n": 5,
-          "q": "Quand les poules auront des dents: when hens have teeth. What does it mean?",
-          "a": "Never. The English equivalent is when pigs fly."
-        },
-        {
-          "n": 6,
           "q": "Appeler un chat un chat: to call a cat a cat. What does it mean?",
           "a": "To call a spade a spade."
         }
@@ -269,25 +239,10 @@ window.QUIZ = {
         },
         {
           "n": 5,
-          "q": "Who founded the Republic of Turkey in 1923?",
-          "a": "Mustafa Kemal Atatürk."
-        },
-        {
-          "n": 6,
           "q": "Which 1923 treaty fixed the borders of modern Turkey?",
           "a": "The Treaty of Lausanne, signed on 24 July 1923."
         }
       ]
-    }
-  ],
-  "predictions": [
-    {
-      "id": "p1",
-      "q": "Who will win the 2027 Rugby World Cup in Australia?"
-    },
-    {
-      "id": "p1",
-      "q": "Who will be named Time's Person of the Year for 2027?"
     }
   ],
   "tiebreaks": [
@@ -299,7 +254,7 @@ window.QUIZ = {
     {
       "id": "t2",
       "q": "How far from Earth did the Artemis II crew travel at their furthest, in miles?",
-      "a": "252,756 miles, about 406,771 km."
+      "a": "252,756 miles."
     },
     {
       "id": "t3",
@@ -317,13 +272,13 @@ window.QUIZ = {
     {
       "id": "s2",
       "round": 2,
-      "q": "Who became the first person with a verified net worth over one trillion dollars, in June 2026?",
+      "q": "Who became the 1st person with a verified net worth over one trillion dollars, in June 2026?",
       "a": "Elon Musk, when SpaceX listed on the stock market."
     },
     {
       "id": "s3",
       "round": 3,
-      "q": "Which country won Eurovision in Vienna in May 2026, its first ever win?",
+      "q": "Which country won Eurovision in Vienna in May 2026, its 1st ever win?",
       "a": "Bulgaria, with Dara singing Bangaranga."
     },
     {
@@ -341,7 +296,7 @@ window.QUIZ = {
     {
       "id": "s6",
       "round": 6,
-      "q": "Who wrote The Little Prince, first published in 1943?",
+      "q": "Who wrote The Little Prince, 1st published in 1943?",
       "a": "Antoine de Saint-Exupéry."
     },
     {
