@@ -45,17 +45,22 @@ ok('answer sheet link set', !!(Q.sheet && /^https:\/\//.test(Q.sheet.url || ''))
 // --- house style: British units, ordinals as numerals ---
 // Nick's rules: a British audience gets miles, feet and pounds, never metric;
 // ordinals are written 1st, 2nd, 3rd, never as words.
-const copy = [Q.intro]
+const copy = [Q.title, Q.eyebrow, Q.intro, Q.sheet && Q.sheet.label]
   .concat(...Q.rounds.map((r) => [r.title, r.blurb].concat(...r.questions.map((q) => [q.q, q.a]))))
   .concat(...Q.tiebreaks.map((t) => [t.q, t.a]), ...Q.spares.map((t) => [t.q, t.a]))
   .filter(Boolean);
 
 const metric = /\b(kilometre|kilometer|kilometres|kilometers|km|metre|meter|metres|meters|centimetre|centimetres|cm|kilogram|kilograms|kg|gram|grams|hectare|hectares|litre|litres|celsius)\b|km\/h|°C/i;
 const ordinalWords = /\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)\b/i;
+// Dates and positions take the suffix too: 1st January, never 1 January.
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
+const bareDate = new RegExp('\\b\\d{1,2} (?=(?:' + MONTHS + ')\\b)');
 const metricHits = copy.filter((t) => metric.test(t));
 const ordinalHits = copy.filter((t) => ordinalWords.test(t));
+const dateHits = copy.filter((t) => bareDate.test(t));
 ok('no metric units in the copy', metricHits.length === 0, metricHits.join(' | ') || 'miles, feet, pounds only');
 ok('ordinals written as 1st, 2nd, 3rd', ordinalHits.length === 0, ordinalHits.join(' | ') || 'no ordinal words');
+ok('dates written as 1st January', dateHits.length === 0, dateHits.join(' | ') || 'every date carries its suffix');
 
 // --- the built page ---
 const details = (html.match(/<details class="q"/g) || []).length;
@@ -84,6 +89,16 @@ const resourceRefs = (html.match(/(?:src|href)="([^"]+)"/g) || [])
 const external = resourceRefs.filter((u) => /^https?:\/\//.test(u));
 ok('no external assets', external.length === 0, external.join(', ') || 'all local');
 ok('no external fonts', !/@import|fonts\.googleapis|fonts\.gstatic/.test(css), 'none');
+
+// The rendered page is scanned too, so template copy (headings, footer, labels)
+// cannot slip past rules the data file is held to.
+const pageText = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ');
+const pageOrdinal = pageText.match(ordinalWords);
+const pageDate = pageText.match(bareDate);
+const pageMetric = pageText.match(metric);
+ok('page copy has no ordinal words', !pageOrdinal, pageOrdinal ? pageOrdinal[0] : 'clean');
+ok('page copy has no bare date numbers', !pageDate, pageDate ? pageDate[0] : 'clean');
+ok('page copy has no metric units', !pageMetric, pageMetric ? pageMetric[0] : 'clean');
 
 // Wording that should never reach a live page.
 const placeholder = /lorem ipsum|\bTODO\b|\bFIXME\b|\bplaceholder\b|example\.com|coming soon/i;

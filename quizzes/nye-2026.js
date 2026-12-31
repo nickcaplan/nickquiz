@@ -15,13 +15,13 @@ window.QUIZ = {
       "questions": [
         {
           "n": 1,
-          "q": "Which country became the 21st member of the eurozone when it adopted the euro on 1 January 2026?",
+          "q": "Which country became the 21st member of the eurozone when it adopted the euro on 1st January 2026?",
           "a": "Bulgaria."
         },
         {
           "n": 2,
           "q": "Which NASA mission flew four astronauts around the Moon in April 2026, the 1st crewed trip beyond low Earth orbit since Apollo 17 in 1972?",
-          "a": "Artemis II. It splashed down in the Pacific on 10 April."
+          "a": "Artemis II. It splashed down in the Pacific on 10th April."
         },
         {
           "n": 3,
@@ -59,7 +59,7 @@ window.QUIZ = {
         },
         {
           "n": 3,
-          "q": "Which country holds a presidential election on 11 April 2027?",
+          "q": "Which country holds a presidential election on 11th April 2027?",
           "a": "France."
         },
         {
@@ -69,7 +69,7 @@ window.QUIZ = {
         },
         {
           "n": 5,
-          "q": "A total solar eclipse crosses southern Spain and North Africa on 2 August 2027. Roughly how long does totality last at its longest: two, four or six minutes?",
+          "q": "A total solar eclipse crosses southern Spain and North Africa on 2nd August 2027. Roughly how long does totality last at its longest: two, four or six minutes?",
           "a": "Six minutes, about 6 minutes 22 seconds, near Luxor in Egypt. It is the longest over land this century."
         }
       ]
@@ -235,12 +235,12 @@ window.QUIZ = {
         {
           "n": 4,
           "q": "Which naval battle in 1571 saw the Holy League defeat the Ottoman fleet off Greece?",
-          "a": "The Battle of Lepanto, 7 October 1571."
+          "a": "The Battle of Lepanto, 7th October 1571."
         },
         {
           "n": 5,
           "q": "Which 1923 treaty fixed the borders of modern Turkey?",
-          "a": "The Treaty of Lausanne, signed on 24 July 1923."
+          "a": "The Treaty of Lausanne, signed on 24th July 1923."
         }
       ]
     }
