@@ -161,8 +161,8 @@ window.QUIZ = {
         },
         {
           "n": 3,
-          "q": "Who wrote Beloved (1987), a novel drawn from the life of Margaret Garner?",
-          "a": "Toni Morrison."
+          "q": "Who wrote The Little Prince, 1st published in 1943?",
+          "a": "Antoine de Saint-Exupéry."
         },
         {
           "n": 4,
@@ -296,8 +296,8 @@ window.QUIZ = {
     {
       "id": "s6",
       "round": 6,
-      "q": "Who wrote The Little Prince, 1st published in 1943?",
-      "a": "Antoine de Saint-Exupéry."
+      "q": "Who wrote Beloved (1987), a novel drawn from the life of Margaret Garner?",
+      "a": "Toni Morrison."
     },
     {
       "id": "s7",
