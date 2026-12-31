@@ -21,6 +21,13 @@
   See `qa/README.md`.
 - Keep the page `noindex` while it is unlisted.
 
+## Deploy key
+
+The repository has one deploy key, `quiz site deploy`, added 30 December 2026 with
+write access to `nickquiz` only. Nick approved keeping it on 31 December 2026: this
+is a very low risk website. It can push branches, not `main`, so changes still go
+through a pull request.
+
 ## Changes go through a pull request
 
 `main` is protected. Nothing lands on it without a pull request and green checks.
