@@ -25,7 +25,7 @@
 
 The repository has one deploy key, `quiz site deploy`, added 30 December 2026 with
 write access to `nickquiz` only. Nick approved keeping it on 31 December 2026: this
-is a very low risk website. It can push branches, not `main`, so changes still go
+is a very low risk website. `main` is protected by a branch rule, so changes go
 through a pull request.
 
 ## Changes go through a pull request
