@@ -3,9 +3,14 @@
 Automated:
 
 ```sh
-node build.js          # builds cleanly
-sh tools/selftest.sh   # needs Chrome; drives the reveal buttons at 390 and 1280
+node build.js && git diff --exit-code -- index.html   # the page matches its data
+node tools/checks.js                                  # content, markup, assets, wording
+sh tools/selftest.sh                                  # needs Chrome; reveal, jump offset, contrast
 ```
+
+All three run on every pull request (`.github/workflows/checks.yml`), and `main`
+requires them plus the `QA + code review` status from
+`.github/workflows/verdict-gate.yml`. Nothing is pushed to `main` directly.
 
 The self-test opens and closes every reveal-all, toggles a single question, checks
 that scrolling to round 4 marks chip 4, and measures contrast for question text,
@@ -28,3 +33,16 @@ By hand, on the live page:
 9. Add to home screen on a phone and check the icon.
 
 Screenshots from the last pass are in this folder.
+
+## How a change ships
+
+1. Branch from `main`, make the change, run the three checks above.
+2. Push the branch and open a pull request. `Checks` must pass.
+3. QA and code review post their verdicts on the pull request, each as a comment
+   starting `Verdict: QA PASS` and `Verdict: Code review PASS`, with
+   `Head: <full commit SHA>` on the second line. The gate reports
+   `QA + code review` once both name the current head.
+4. Merge, delete the branch, and check the live page.
+
+A content swap for a future quiz takes the same path: edit the data file, rebuild,
+pull request.
