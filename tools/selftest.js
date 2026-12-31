@@ -114,7 +114,13 @@
         try {
           var fdoc = frame.contentDocument, fwin = frame.contentWindow;
           var sec = fdoc.getElementById('r1');
-          sec.querySelector('.reveal-round').click();
+          var head = sec.querySelector('.round-head');
+          var btnEl = sec.querySelector('.reveal-round');
+          var relBefore = btnEl.getBoundingClientRect().top - head.getBoundingClientRect().top;
+          btnEl.click();
+          var relAfter = btnEl.getBoundingClientRect().top - head.getBoundingClientRect().top;
+          log('revealing does not move the button on a 320px phone', Math.abs(relAfter - relBefore) <= 1,
+            'button moved ' + Math.round(relAfter - relBefore) + 'px');
           var items = [].slice.call(sec.querySelectorAll('details.q'));
           var last = items[items.length - 1].getBoundingClientRect();
           log('revealed round fits a 320x568 phone', last.bottom <= fwin.innerHeight,

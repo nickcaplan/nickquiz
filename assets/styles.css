@@ -292,8 +292,6 @@ main {
   .round.is-open-all .a { padding: 4px 10px 4px 0; }
   .round.is-open-all .a p { padding-top: 2px; font-size: 0.95rem; line-height: 1.2; }
   .round.is-open-all .qs { gap: 5px; }
-  /* The blurb is context for the questions; with the answers up, the space is better spent on them. */
-  .round.is-open-all .round-head .blurb { display: none; }
 }
 
 /* ---------- next ---------- */
