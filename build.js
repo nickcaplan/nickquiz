@@ -82,7 +82,7 @@ const spares = `    <section class="round" id="spares" aria-labelledby="spares-h
       <div class="round-head">
         <p class="kicker">In reserve</p>
         <h2 id="spares-h">Spares</h2>
-        <p class="blurb">One for each round, in round order, in case a question has to be thrown out.</p>
+        <p class="blurb">In reserve, in case a question has to be thrown out.</p>
         <button type="button" class="reveal-round" data-reveal="spares" aria-expanded="false"><span class="rl">Reveal all seven</span><span class="rl-ghost" aria-hidden="true">Hide all seven</span></button>
       </div>
       <ol class="qs">

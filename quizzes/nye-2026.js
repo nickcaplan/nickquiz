@@ -4,7 +4,7 @@ window.QUIZ = {
   "year": "2026",
   "eyebrow": "New Year's Eve 2026",
   "site": "https://nickquiz.websitesbynick.co.uk/",
-  "intro": "Seven rounds of five. Tap a question to reveal its answer.",
+  "intro": "Eight rounds of five. Tap a question to reveal its answer.",
   "rounds": [
     {
       "n": 1,
@@ -241,6 +241,40 @@ window.QUIZ = {
           "n": 5,
           "q": "Which 1923 treaty fixed the borders of modern Turkey?",
           "a": "The Treaty of Lausanne, signed on 24th July 1923."
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "id": "r8",
+      "short": "Sri Lanka",
+      "title": "Sri Lanka",
+      "blurb": "An island with a long memory.",
+      "questions": [
+        {
+          "n": 1,
+          "q": "In which year did Ceylon become independent from Britain?",
+          "a": "1948, on 4th February."
+        },
+        {
+          "n": 2,
+          "q": "Which Sri Lankan became the world's 1st female prime minister, in 1960?",
+          "a": "Sirimavo Bandaranaike."
+        },
+        {
+          "n": 3,
+          "q": "Which 5th-century king built his capital on top of the 590-foot rock known as the Lion's Rock?",
+          "a": "King Kassapa I. The site is Sigiriya."
+        },
+        {
+          "n": 4,
+          "q": "In which city is the Temple of the Sacred Tooth Relic?",
+          "a": "Kandy."
+        },
+        {
+          "n": 5,
+          "q": "Which strait separates Sri Lanka from India?",
+          "a": "The Palk Strait."
         }
       ]
     }
