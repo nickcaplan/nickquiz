@@ -1,0 +1,43 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer commit makes checks on the previous commit obsolete.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # The page is generated from quizzes/<slug>.js. If the committed page does not
+      # match its data, someone edited the output by hand or forgot to rebuild.
+      - name: Rebuild from the quiz data and confirm the committed page matches
+        run: |
+          node build.js
+          git diff --exit-code -- index.html
+
+      - name: Content and markup checks
+        run: node tools/checks.js
+
+      - name: Chrome version
+        run: google-chrome --version
+
+      # Phone and desktop widths: reveal, jump offset, current chip, contrast,
+      # overflow, footer links and tap targets.
+      - name: Behaviour checks in headless Chrome
+        run: sh tools/selftest.sh

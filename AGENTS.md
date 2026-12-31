@@ -20,3 +20,27 @@
   1440, contrast checked, and a click-through of every reveal on the live page.
   See `qa/README.md`.
 - Keep the page `noindex` while it is unlisted.
+
+## Changes go through a pull request
+
+`main` is protected. Nothing lands on it without a pull request and green checks.
+
+- Branch, commit, push the branch, open a pull request against `main`.
+- `Checks` must pass: the page rebuilds from its data and matches what is
+  committed, `node tools/checks.js` passes, and the headless Chrome self-test
+  passes at 390 and 1280 (`sh tools/selftest.sh`).
+- Merging also needs two verdicts on the pull request, each a comment whose first
+  two lines are exactly:
+
+  ```
+  Verdict: QA PASS
+  Head: <full 40-character commit SHA>
+  ```
+
+  and the same for `Verdict: Code review PASS`. Only the repository owner's
+  comments count, only the newest verdict per role counts, and it must name the
+  current head commit. A new commit means both verdicts again. The `Verdict gate`
+  workflow reports the required status `QA + code review`.
+- A content swap for a future quiz follows the same path: data file, rebuild,
+  pull request, checks, verdicts, merge. Do not push content straight to `main`.
+- Delete the branch after merging.

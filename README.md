@@ -39,7 +39,21 @@ node build.js halloween halloween/index.html ../
 1. Copy a data file in `quizzes/`, change `slug`, `title`, `year`, `eyebrow`, `site` and the content.
 2. `node build.js <slug>`. Read the page at phone width before committing.
 3. Check every answer against a source, especially anything from the current year.
-4. Commit, push, and let the host rebuild.
+4. Rebuild, run the checks, then open a pull request. The host deploys `main` when it merges.
+
+## Checks
+
+Run before pushing, and on every pull request:
+
+```sh
+node build.js && git diff --exit-code -- index.html   # the page matches its data
+node tools/checks.js                                  # content, markup, assets, wording
+sh tools/selftest.sh                                  # reveal, jump offset, contrast at 390 and 1280
+```
+
+`.github/workflows/checks.yml` runs all three. `.github/workflows/verdict-gate.yml`
+turns the QA and code review verdict comments into the `QA + code review` status
+that `main` requires. `main` is protected: changes arrive by pull request only.
 
 ## Deploy
 

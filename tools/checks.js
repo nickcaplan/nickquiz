@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+// Content and markup checks for the built page. No browser, no dependencies.
+// Run: node tools/checks.js   (exits 1 on any failure)
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const root = path.join(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const html = read('index.html');
+const css = read('assets/styles.css');
+const js = read('assets/app.js');
+
+let failures = 0;
+let passes = 0;
+function ok(name, pass, detail) {
+  if (pass) passes++; else failures++;
+  console.log((pass ? 'PASS ' : 'FAIL ') + name + (detail ? ' :: ' + detail : ''));
+}
+
+// --- the data file ---
+const slug = process.env.QUIZ_SLUG || 'nye-2026';
+const sandbox = { window: {} };
+vm.runInNewContext(read('quizzes/' + slug + '.js'), sandbox);
+const Q = sandbox.window.QUIZ;
+
+ok('quiz data loads', !!Q && Array.isArray(Q.rounds) && Q.rounds.length > 0, slug);
+ok('seven rounds', Q.rounds.length === 7, Q.rounds.length + ' rounds');
+
+const questions = Q.rounds.reduce((n, r) => n + r.questions.length, 0);
+ok('six questions a round', Q.rounds.every((r) => r.questions.length === 6), 'counts ' + Q.rounds.map((r) => r.questions.length).join(','));
+ok('42 questions', questions === 42, questions + ' questions');
+ok('three tie-breakers', Q.tiebreaks.length === 3, Q.tiebreaks.length + ' tie-breakers');
+ok('seven spares', Q.spares.length === 7, Q.spares.length + ' spares');
+
+const all = []
+  .concat(...Q.rounds.map((r) => r.questions))
+  .concat(Q.tiebreaks, Q.spares);
+ok('every question has an answer', all.every((q) => q.a && String(q.a).trim().length > 0), all.filter((q) => !q.a).length + ' without an answer');
+ok('every round has a title and a line of context', Q.rounds.every((r) => r.title && r.blurb), Q.rounds.filter((r) => !r.title || !r.blurb).length + ' incomplete');
+ok('two predictions', (Q.predictions || []).length === 2, (Q.predictions || []).length + ' predictions');
+ok('no question repeats', new Set(all.map((q) => String(q.q).trim().toLowerCase())).size === all.length, all.length + ' items');
+ok('answer sheet link set', !!(Q.sheet && /^https:\/\//.test(Q.sheet.url || '')), Q.sheet ? Q.sheet.url : 'missing');
+
+// --- the built page ---
+const details = (html.match(/<details class="q"/g) || []).length;
+const expected = questions + Q.tiebreaks.length + Q.spares.length;
+ok('built page has every question', details === expected, details + ' details of ' + expected);
+ok('nine revealable sections', (html.match(/class="reveal-round"/g) || []).length === 9, (html.match(/class="reveal-round"/g) || []).length + ' reveal buttons');
+ok('answers are hidden until revealed', !/<details class="q"[^>]*\sopen/.test(html), 'no open attribute on load');
+
+const ids = (html.match(/\sid="([^"]+)"/g) || []).map((s) => s.slice(5, -1));
+ok('ids are unique', new Set(ids).size === ids.length, ids.length + ' ids');
+ok('every chip points at a section', (html.match(/class="chip"/g) || []).length === (html.match(/<section[^>]*class="round"[^>]*id="r\d+"/g) || []).length + 2, 'chips vs rounds + tie-breaks + spares');
+
+ok('noindex present', /<meta name="robots" content="noindex"/.test(html));
+ok('share card is absolute', /<meta property="og:image" content="https:\/\/[^"]+"/.test(html));
+ok('share card file exists', fs.existsSync(path.join(root, 'og.png')), 'og.png');
+
+const icons = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'];
+ok('icons exist and are referenced', icons.every((f) => fs.existsSync(path.join(root, f)) && html.includes(f)), icons.join(', '));
+
+// Nothing is fetched from another origin: no external scripts, styles, images or fonts.
+const assetRefs = (html.match(/(?:src|href)="([^"]+)"/g) || []).map((s) => s.replace(/^(?:src|href)="/, '').replace(/"$/, ''));
+// Content links (the answer sheet, the credit) may point elsewhere; nothing is loaded from them.
+const resourceRefs = (html.match(/(?:src|href)="([^"]+)"/g) || [])
+  .filter((m) => /^(?:src="|<link[^>]*rel="(?:stylesheet|icon|apple-touch-icon|preload))/.test(m))
+  .map((m) => m.replace(/^[^"]*"/, '').replace(/"$/, ''));
+const external = resourceRefs.filter((u) => /^https?:\/\//.test(u));
+ok('no external assets', external.length === 0, external.join(', ') || 'all local');
+ok('no external fonts', !/@import|fonts\.googleapis|fonts\.gstatic/.test(css), 'none');
+
+// Wording that should never reach a live page.
+const placeholder = /lorem ipsum|\bTODO\b|\bFIXME\b|\bplaceholder\b|example\.com|coming soon/i;
+ok('no placeholder wording', !placeholder.test(html), 'clean');
+
+// Behaviour hooks the self-test relies on.
+ok('scroll offset uses the sticky height', /scroll-margin-top:\s*var\(--bar-h\)/.test(css), 'var(--bar-h)');
+ok('dark by default', /color-scheme:\s*dark|--bg:\s*#0/.test(css), 'dark palette');
+ok('reveal buttons wired', js.includes('reveal-round'), 'app.js');
+ok('chip spy wired', js.includes('aria-current'), 'app.js');
+
+console.log('\n' + passes + ' passed, ' + failures + ' failed');
+process.exit(failures ? 1 : 0);
