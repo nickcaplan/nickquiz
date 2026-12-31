@@ -18,7 +18,7 @@ are in as you scroll, so you always know where you are, and one tap takes you to
 another round. On a phone the row scrolls sideways rather than wrapping.
 
 **Reveal all, per round.** The quizmaster needs to scan a whole round of answers
-without tapping six times, so each round has a reveal-all that also turns back
+without tapping five times, so each round has a reveal-all that also turns back
 into hide-all. Answers stay hidden by default so a team cannot read ahead.
 
 **Answers in the accent colour, question in white.** Once a card is open the

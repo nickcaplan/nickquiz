@@ -15,6 +15,9 @@ const sandbox = { window: {} };
 vm.runInNewContext(fs.readFileSync(dataFile, 'utf8'), sandbox);
 const Q = sandbox.window.QUIZ;
 
+const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const numberWord = (n) => words[n] || String(n);
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const totalQ = Q.rounds.reduce((n, r) => n + r.questions.length, 0);
@@ -49,26 +52,16 @@ const rounds = Q.rounds.map((r) => {
   const nextLink = next
     ? `      <a class="next" href="#${next.id}"><span>Next: round ${next.n}, ${esc(next.title)}</span><span aria-hidden="true">→</span></a>`
     : `      <a class="next" href="#tiebreaks"><span>Next: tie-breakers</span><span aria-hidden="true">→</span></a>`;
-  const predictions = (r.n === 2 && Q.predictions.length)
-    ? `      <div class="side">
-        <h3>Two for fun, no answer yet</h3>
-        <p class="side-note">The quizmaster writes the room's pick on the answer sheet. Score them next New Year's Eve.</p>
-        <ul class="predictions">
-${Q.predictions.map((p) => `          <li>${esc(p.q)}</li>`).join('\n')}
-        </ul>
-      </div>`
-    : '';
   return `    <section class="round" id="${r.id}" aria-labelledby="${r.id}-h">
       <div class="round-head">
         <p class="kicker">Round ${r.n} of ${Q.rounds.length}</p>
         <h2 id="${r.id}-h">${esc(r.title)}</h2>
         <p class="blurb">${esc(r.blurb)}</p>
-        <button type="button" class="reveal-round" data-reveal="${r.id}" aria-expanded="false">Reveal all six</button>
+        <button type="button" class="reveal-round" data-reveal="${r.id}" aria-expanded="false">Reveal all ${numberWord(r.questions.length)}</button>
       </div>
       <ol class="qs">
 ${r.questions.map((q) => question(q)).join('\n')}
       </ol>
-${predictions}
 ${nextLink}
     </section>`;
 }).join('\n\n');

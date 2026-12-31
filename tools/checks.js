@@ -28,8 +28,8 @@ ok('quiz data loads', !!Q && Array.isArray(Q.rounds) && Q.rounds.length > 0, slu
 ok('seven rounds', Q.rounds.length === 7, Q.rounds.length + ' rounds');
 
 const questions = Q.rounds.reduce((n, r) => n + r.questions.length, 0);
-ok('six questions a round', Q.rounds.every((r) => r.questions.length === 6), 'counts ' + Q.rounds.map((r) => r.questions.length).join(','));
-ok('42 questions', questions === 42, questions + ' questions');
+ok('five questions a round', Q.rounds.every((r) => r.questions.length === 5), 'counts ' + Q.rounds.map((r) => r.questions.length).join(','));
+ok('35 questions', questions === 35, questions + ' questions');
 ok('three tie-breakers', Q.tiebreaks.length === 3, Q.tiebreaks.length + ' tie-breakers');
 ok('seven spares', Q.spares.length === 7, Q.spares.length + ' spares');
 
@@ -38,9 +38,24 @@ const all = []
   .concat(Q.tiebreaks, Q.spares);
 ok('every question has an answer', all.every((q) => q.a && String(q.a).trim().length > 0), all.filter((q) => !q.a).length + ' without an answer');
 ok('every round has a title and a line of context', Q.rounds.every((r) => r.title && r.blurb), Q.rounds.filter((r) => !r.title || !r.blurb).length + ' incomplete');
-ok('two predictions', (Q.predictions || []).length === 2, (Q.predictions || []).length + ' predictions');
+ok('no next-year predictions', !Q.predictions && !/class="side"|predictions/.test(html), 'none in data or page');
 ok('no question repeats', new Set(all.map((q) => String(q.q).trim().toLowerCase())).size === all.length, all.length + ' items');
 ok('answer sheet link set', !!(Q.sheet && /^https:\/\//.test(Q.sheet.url || '')), Q.sheet ? Q.sheet.url : 'missing');
+
+// --- house style: British units, ordinals as numerals ---
+// Nick's rules: a British audience gets miles, feet and pounds, never metric;
+// ordinals are written 1st, 2nd, 3rd, never as words.
+const copy = [Q.intro]
+  .concat(...Q.rounds.map((r) => [r.title, r.blurb].concat(...r.questions.map((q) => [q.q, q.a]))))
+  .concat(...Q.tiebreaks.map((t) => [t.q, t.a]), ...Q.spares.map((t) => [t.q, t.a]))
+  .filter(Boolean);
+
+const metric = /\b(kilometre|kilometer|kilometres|kilometers|km|metre|meter|metres|meters|centimetre|centimetres|cm|kilogram|kilograms|kg|gram|grams|hectare|hectares|litre|litres|celsius)\b|km\/h|°C/i;
+const ordinalWords = /\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)\b/i;
+const metricHits = copy.filter((t) => metric.test(t));
+const ordinalHits = copy.filter((t) => ordinalWords.test(t));
+ok('no metric units in the copy', metricHits.length === 0, metricHits.join(' | ') || 'miles, feet, pounds only');
+ok('ordinals written as 1st, 2nd, 3rd', ordinalHits.length === 0, ordinalHits.join(' | ') || 'no ordinal words');
 
 // --- the built page ---
 const details = (html.match(/<details class="q"/g) || []).length;

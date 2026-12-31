@@ -1,6 +1,6 @@
 # New Year's Eve quiz
 
-A one-page quiz for the room. Seven rounds of six, tap a question to reveal its
+A one-page quiz for the room. Seven rounds of five, tap a question to reveal its
 answer. Built to be read on a phone by whoever is asking the questions, with the
 printable answer sheet kept as a Google Doc.
 
@@ -11,7 +11,7 @@ Live: https://nickquiz.websitesbynick.co.uk/
 | Path | What it is |
 | --- | --- |
 | `index.html` | The built page. Do not edit by hand, edit the data or the shell and rebuild. |
-| `quizzes/<slug>.js` | The quiz content: rounds, questions, answers, predictions, tie-breakers, spares, and the link to the printable answer sheet. |
+| `quizzes/<slug>.js` | The quiz content: rounds, questions, answers, tie-breakers, spares, and the link to the printable answer sheet. |
 | `templates/shell.html` | The page shell with `{{placeholders}}`. Holds the head, masthead, round chips, footer and scripts. |
 | `build.js` | Renders a data file into a page. |
 | `assets/styles.css`, `assets/app.js` | Styling and behaviour. The page reads fine with JavaScript off. |

@@ -14,6 +14,12 @@
   display type, the first screen carries the facts and the first questions.
   Whitespace is kept tight on purpose.
 - Never ship placeholder or "coming soon" wording. If it is not ready, leave it out.
+- British audience: miles, feet, pounds, stones. Never metric - no kilometres,
+  metres, kilograms, litres or Celsius in a question, an answer or the copy.
+- Ordinals are numerals with their suffix: 1st, 2nd, 3rd, 21st. Never "first" or
+  "second" spelled out, and never a bare "one" or "two" where an ordinal is meant.
+- `node tools/checks.js` fails the build on metric units or ordinal words, so both
+  rules hold for every future quiz, not just this one.
 - Every page needs a favicon, a home-screen icon and a share card with the
   occasion and the year on it.
 - Before it goes live: the design and UX pass, screenshots at 320, 390, 1280 and
