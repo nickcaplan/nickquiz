@@ -16,12 +16,19 @@
     btns.forEach(function (b) {
       var sec = document.getElementById(b.getAttribute('data-reveal'));
       var items = [].slice.call(sec.querySelectorAll('details.q'));
+      var labelBefore = (b.querySelector('.rl') || b).textContent.trim();
       b.click();
       var opened = items.filter(function (d) { return d.open; }).length;
-      log('reveal all ' + sec.id, opened === items.length, opened + '/' + items.length + ' open, label "' + b.textContent + '"');
+      var labelOpen = (b.querySelector('.rl') || b).textContent.trim();
+      log('reveal all ' + sec.id, opened === items.length, opened + '/' + items.length + ' open, label "' + labelOpen + '"');
+      log('label swaps to Hide on ' + sec.id, /^Hide all /.test(labelOpen) && labelOpen !== labelBefore,
+        '"' + labelBefore + '" -> "' + labelOpen + '"');
       b.click();
       var still = items.filter(function (d) { return d.open; }).length;
-      log('hide all ' + sec.id, still === 0, still + ' still open, label "' + b.textContent + '"');
+      var labelShut = (b.querySelector('.rl') || b).textContent.trim();
+      log('hide all ' + sec.id, still === 0, still + ' still open, label "' + labelShut + '"');
+      log('label swaps back to Reveal on ' + sec.id, labelShut === labelBefore,
+        '"' + labelOpen + '" -> "' + labelShut + '"');
     });
     /* Revealing a whole round puts the answers in the space the questions took,
        so the round fits on the screen the reader is already looking at. */
