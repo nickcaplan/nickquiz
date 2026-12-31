@@ -214,33 +214,33 @@ window.QUIZ = {
       "n": 7,
       "id": "r7",
       "short": "Turkey",
-      "title": "Turkish history",
-      "blurb": "Six centuries, from a tent to a republic.",
+      "title": "Turkey",
+      "blurb": "Europe on one side, Asia on the other.",
       "questions": [
         {
           "n": 1,
-          "q": "In which year did Ottoman forces under Mehmed II capture Constantinople?",
-          "a": "1453."
+          "q": "Which strait runs through Istanbul and separates Europe from Asia?",
+          "a": "The Bosphorus."
         },
         {
           "n": 2,
-          "q": "Which sultan ruled from 1520 to 1566 and is known in Europe as the Magnificent?",
-          "a": "Suleiman I, Suleiman the Magnificent."
+          "q": "What is on the flag of Turkey?",
+          "a": "A white crescent and star on a red field."
         },
         {
           "n": 3,
-          "q": "What was the Ottoman sultan's elite infantry corps, recruited largely from Christian boys, called?",
-          "a": "The Janissaries."
+          "q": "Which Turkish dessert is layers of filo pastry with chopped nuts and syrup?",
+          "a": "Baklava."
         },
         {
           "n": 4,
-          "q": "Which naval battle in 1571 saw the Holy League defeat the Ottoman fleet off Greece?",
-          "a": "The Battle of Lepanto, 7th October 1571."
+          "q": "Which Turkish club won the UEFA Cup in 2000, beating Arsenal on penalties?",
+          "a": "Galatasaray, in Copenhagen on 17th May 2000."
         },
         {
           "n": 5,
-          "q": "Which 1923 treaty fixed the borders of modern Turkey?",
-          "a": "The Treaty of Lausanne, signed on 24th July 1923."
+          "q": "What is the currency of Turkey?",
+          "a": "The Turkish lira."
         }
       ]
     },
