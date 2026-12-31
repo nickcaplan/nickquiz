@@ -253,28 +253,28 @@ window.QUIZ = {
       "questions": [
         {
           "n": 1,
-          "q": "In which year did Ceylon become independent from Britain?",
-          "a": "1948, on 4th February."
+          "q": "What is the capital of Sri Lanka?",
+          "a": "Sri Jayawardenepura Kotte, usually just called Kotte. Colombo, the biggest city, is the commercial capital, and either answer counts."
         },
         {
           "n": 2,
-          "q": "Which Sri Lankan became the world's 1st female prime minister, in 1960?",
-          "a": "Sirimavo Bandaranaike."
+          "q": "Sri Lanka is one of the world's biggest tea producers. What is its tea sold as?",
+          "a": "Ceylon tea."
         },
         {
           "n": 3,
-          "q": "Which 5th-century king built his capital on top of the 590-foot rock known as the Lion's Rock?",
-          "a": "King Kassapa I. The site is Sigiriya."
+          "q": "Roughly how many wild elephants live in Sri Lanka: 600, 6,000 or 60,000?",
+          "a": "About 6,000. A 2011 count found 5,879, the highest density of elephants in Asia."
         },
         {
           "n": 4,
-          "q": "In which city is the Temple of the Sacred Tooth Relic?",
-          "a": "Kandy."
+          "q": "In which year did Sri Lanka win the Cricket World Cup?",
+          "a": "1996, beating Australia in the final in Lahore on 17th March."
         },
         {
           "n": 5,
-          "q": "Which strait separates Sri Lanka from India?",
-          "a": "The Palk Strait."
+          "q": "Which ocean surrounds Sri Lanka?",
+          "a": "The Indian Ocean."
         }
       ]
     }
