@@ -25,11 +25,11 @@ vm.runInNewContext(read('quizzes/' + slug + '.js'), sandbox);
 const Q = sandbox.window.QUIZ;
 
 ok('quiz data loads', !!Q && Array.isArray(Q.rounds) && Q.rounds.length > 0, slug);
-ok('seven rounds', Q.rounds.length === 7, Q.rounds.length + ' rounds');
+ok('eight rounds', Q.rounds.length === 8, Q.rounds.length + ' rounds');
 
 const questions = Q.rounds.reduce((n, r) => n + r.questions.length, 0);
 ok('five questions a round', Q.rounds.every((r) => r.questions.length === 5), 'counts ' + Q.rounds.map((r) => r.questions.length).join(','));
-ok('35 questions', questions === 35, questions + ' questions');
+ok('40 questions', questions === 40, questions + ' questions');
 ok('three tie-breakers', Q.tiebreaks.length === 3, Q.tiebreaks.length + ' tie-breakers');
 ok('seven spares', Q.spares.length === 7, Q.spares.length + ' spares');
 
@@ -66,7 +66,7 @@ ok('dates written as 1st January', dateHits.length === 0, dateHits.join(' | ') |
 const details = (html.match(/<details class="q"/g) || []).length;
 const expected = questions + Q.tiebreaks.length + Q.spares.length;
 ok('built page has every question', details === expected, details + ' details of ' + expected);
-ok('nine revealable sections', (html.match(/class="reveal-round"/g) || []).length === 9, (html.match(/class="reveal-round"/g) || []).length + ' reveal buttons');
+ok('ten revealable sections', (html.match(/class="reveal-round"/g) || []).length === 10, (html.match(/class="reveal-round"/g) || []).length + ' reveal buttons');
 ok('answers are hidden until revealed', !/<details class="q"[^>]*\sopen/.test(html), 'no open attribute on load');
 
 const ids = (html.match(/\sid="([^"]+)"/g) || []).map((s) => s.slice(5, -1));

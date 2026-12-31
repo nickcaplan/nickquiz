@@ -12,7 +12,7 @@
 
   safe(function () {
     var btns = [].slice.call(document.querySelectorAll('.reveal-round'));
-    log('reveal buttons present', btns.length === 9, 'found ' + btns.length);
+    log('reveal buttons present', btns.length === 10, 'found ' + btns.length);
     btns.forEach(function (b) {
       var sec = document.getElementById(b.getAttribute('data-reveal'));
       var items = [].slice.call(sec.querySelectorAll('details.q'));
