@@ -37,7 +37,7 @@ const all = []
   .concat(...Q.rounds.map((r) => r.questions))
   .concat(Q.tiebreaks, Q.spares);
 ok('every question has an answer', all.every((q) => q.a && String(q.a).trim().length > 0), all.filter((q) => !q.a).length + ' without an answer');
-ok('every round has a title and a line of context', Q.rounds.every((r) => r.title && r.blurb), Q.rounds.filter((r) => !r.title || !r.blurb).length + ' incomplete');
+ok('every round has a title and no subheading', Q.rounds.every((r) => r.title && !r.blurb), Q.rounds.filter((r) => !r.title || r.blurb).length + ' incomplete or with subheadings');
 ok('no next-year predictions', !Q.predictions && !/class="side"|predictions/.test(html), 'none in data or page');
 ok('no question repeats', new Set(all.map((q) => String(q.q).trim().toLowerCase())).size === all.length, all.length + ' items');
 ok('answer sheet link set', !!(Q.sheet && /^https:\/\//.test(Q.sheet.url || '')), Q.sheet ? Q.sheet.url : 'missing');
@@ -46,7 +46,7 @@ ok('answer sheet link set', !!(Q.sheet && /^https:\/\//.test(Q.sheet.url || ''))
 // Nick's rules: a British audience gets miles, feet and pounds, never metric;
 // ordinals are written 1st, 2nd, 3rd, never as words.
 const copy = [Q.title, Q.eyebrow, Q.intro, Q.sheet && Q.sheet.label]
-  .concat(...Q.rounds.map((r) => [r.title, r.blurb].concat(...r.questions.map((q) => [q.q, q.a]))))
+  .concat(...Q.rounds.map((r) => [r.title].concat(...r.questions.map((q) => [q.q, q.a]))))
   .concat(...Q.tiebreaks.map((t) => [t.q, t.a]), ...Q.spares.map((t) => [t.q, t.a]))
   .filter(Boolean);
 
@@ -68,6 +68,7 @@ const expected = questions + Q.tiebreaks.length + Q.spares.length;
 ok('built page has every question', details === expected, details + ' details of ' + expected);
 ok('ten revealable sections', (html.match(/class="reveal-round"/g) || []).length === 10, (html.match(/class="reveal-round"/g) || []).length + ' reveal buttons');
 ok('answers are hidden until revealed', !/<details class="q"[^>]*\sopen/.test(html), 'no open attribute on load');
+ok('no round subheadings are rendered', !/class="blurb"/.test(html), 'none');
 
 const ids = (html.match(/\sid="([^"]+)"/g) || []).map((s) => s.slice(5, -1));
 ok('ids are unique', new Set(ids).size === ids.length, ids.length + ' ids');
