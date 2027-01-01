@@ -310,6 +310,24 @@ main {
   color: var(--accent-soft);
 }
 
+/* ---------- questions-only view (a URL option) ---------- */
+
+/* app.js removes the answers from the page in this view; these rules cover the
+   moment before it runs and take away the things that only exist because there
+   is an answer behind them: the chevron, the reveal-all buttons, the sheet. */
+html[data-view="questions"] .a,
+html[data-view="questions"] .chev,
+html[data-view="questions"] .reveal-round,
+html[data-view="questions"] .sheet { display: none !important; }
+
+.q-only {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-items: start;
+  gap: 10px;
+  padding: 14px;
+}
+
 /* ---------- reveal-all: answers first, no scrolling to find them ---------- */
 /* With the whole round revealed the questions are not what the quizmaster needs
    on screen; the answers are. Hide the question line and the chevron so five
@@ -407,6 +425,7 @@ main {
   .round { padding-top: 30px; }
   .qs { gap: 10px; }
   .q summary { padding: 16px; grid-template-columns: 30px 1fr 20px; }
+  .q-only { padding: 16px; grid-template-columns: 30px 1fr; }
   .a { padding: 0 16px 16px 56px; }
   .next { font-size: 1rem; }
 }

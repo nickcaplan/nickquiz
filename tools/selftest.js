@@ -220,9 +220,44 @@
             } catch (e) {
               out.push('ERROR 390px mark checks: ' + e.message);
             }
-            wide.remove();
-            frame.remove();
-            done();
+            /* The questions-only view: the same page with the answers taken out
+               of it, so there is nothing behind a tap to reach. */
+            var qonly = document.createElement('iframe');
+            qonly.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:844px;border:0';
+            qonly.src = 'index.html?questions';
+            qonly.onload = function () {
+              try {
+                var qdoc = qonly.contentDocument;
+                var main = qdoc.getElementById('main');
+                log('questions-only view keeps the questions', qdoc.querySelectorAll('.q-only').length === 50,
+                  qdoc.querySelectorAll('.q-only').length + ' question rows');
+                log('questions-only view has no answers at all', qdoc.querySelectorAll('.a').length === 0 && qdoc.querySelectorAll('details').length === 0,
+                  qdoc.querySelectorAll('.a').length + ' answer blocks, ' + qdoc.querySelectorAll('details').length + ' disclosures');
+                var firstAnswer = document.querySelector('.a p');
+                var answerText = firstAnswer ? firstAnswer.textContent.trim() : '';
+                log('questions-only view shows no answer text',
+                  !!answerText && main.textContent.indexOf(answerText) === -1,
+                  answerText ? 'looked for "' + answerText.slice(0, 24) + '"' : 'no answer to compare');
+                log('questions-only view has nothing to tap in the questions',
+                  main.querySelectorAll('summary, button, details').length === 0,
+                  main.querySelectorAll('summary, button, details').length + ' interactive question elements');
+                log('questions-only view drops the answer sheet link', qdoc.querySelectorAll('.sheet').length === 0);
+                var sf = qdoc.querySelector('.standfirst');
+                log('questions-only view says it has no answers', !!sf && /Questions only/i.test(sf.textContent), sf ? sf.textContent : 'missing');
+                log('questions-only view keeps the round chips', qdoc.querySelectorAll('.chip').length === 10,
+                  qdoc.querySelectorAll('.chip').length + ' chips');
+                log('questions-only view says so in the tab title', /questions only$/i.test(qdoc.title), qdoc.title);
+                log('questions-only view still shows the maker mark', !!qdoc.querySelector('.quiz-mark'));
+              } catch (e) {
+                out.push('ERROR questions-only checks: ' + e.message);
+              }
+              qonly.remove();
+              wide.remove();
+              frame.remove();
+              done();
+            };
+            document.body.appendChild(qonly);
+            return;
           };
           document.body.appendChild(wide);
           return;

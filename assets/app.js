@@ -2,6 +2,31 @@
 (function () {
   'use strict';
 
+  /* --- questions-only view (a URL option) ---
+     The answers are not hidden, they are taken out of the page: each question
+     becomes a plain line, so there is nothing behind a tap to find. */
+  if (document.documentElement.getAttribute('data-view') === 'questions') {
+    Array.prototype.slice.call(document.querySelectorAll('details.q')).forEach(function (d) {
+      var summary = d.querySelector('summary');
+      var row = document.createElement('div');
+      row.className = 'q q-only';
+      ['qn', 'qt'].forEach(function (cls) {
+        var from = summary && summary.querySelector('.' + cls);
+        if (!from) return;
+        var to = document.createElement('span');
+        to.className = cls;
+        to.textContent = from.textContent;
+        row.appendChild(to);
+      });
+      d.parentNode.replaceChild(row, d);
+    });
+    Array.prototype.slice.call(document.querySelectorAll('.reveal-round')).forEach(function (b) { b.remove(); });
+    Array.prototype.slice.call(document.querySelectorAll('.sheet')).forEach(function (el) { el.remove(); });
+    var intro = document.querySelector('.standfirst');
+    if (intro) intro.textContent = 'Questions only. No answers on this page.';
+    document.title = document.title + ' - questions only';
+  }
+
   function numberWord(n) {
     var w = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten' };
     return w[n] || String(n);

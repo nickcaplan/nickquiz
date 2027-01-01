@@ -22,7 +22,18 @@
 <meta property="og:image:alt" content="Nick's 2026 NYE Quiz: 40 questions · 3 tie-breakers · 7 spares. Answers behind a tap.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/styles.css">
-<script>document.documentElement.className=document.documentElement.className.replace('no-js','js')</script>
+<script>
+/* The questions-only view is a URL option: ?questions, ?=questions, ?mode=questions
+   or ?view=questions. It is set here, before anything paints, so the answers never
+   flash on screen. app.js then takes the answers out of the page altogether. */
+(function () {
+  var q = (location.search || '').toLowerCase().replace(/^\?/, '');
+  var only = q === '=questions' || q === 'questions' || q === 'questions=1' ||
+    /(?:^|&)(?:mode|view)=questions(?:&|$)/.test(q);
+  document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+  if (only) document.documentElement.setAttribute('data-view', 'questions');
+})();
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the questions</a>

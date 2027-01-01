@@ -57,3 +57,14 @@ edge, so the pair reads as a signature rather than a badge. Under 340px the name
 would crowd the eyebrow, so the face carries the mark alone and the link keeps
 its label. The Q stays as the favicon, the home-screen icon and the share card,
 where it is the quiz's own identity rather than the maker's (1 January 2027).
+
+**A questions-only view, switched by the URL.** `?questions` (and Nick's
+shorthand `?=questions`, plus `?mode=questions` and `?view=questions`) shows the
+questions with no answers at all: the answers are taken out of the page rather
+than hidden behind a tap, the reveal-all buttons and the chevrons go, and so does
+the footer link to the answer sheet, which would otherwise be the way round it.
+The standfirst says so and the tab title adds "- questions only", so a screen
+sharing the quiz cannot be mistaken for the normal page. Nothing is a separate
+build: the switch is read before the first paint so answers never flash up, and
+the normal page is untouched. Without JavaScript the view falls back to the
+normal page, which is the only thing it can do on a static host (1 January 2027).
