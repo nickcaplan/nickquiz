@@ -38,3 +38,10 @@ replaces the other.
 
 **`noindex` while it is unlisted.** The answers are on the page, so it stays out
 of search until Nick says otherwise.
+
+**The quiz has a mark, and it carries the name.** The brass Q from the favicon
+sits top right of the masthead, the same mark that opens the share card, so the
+icon, the home-screen icon and the preview are one thing. The share card uses the
+full 1200x630 width: the words on the left, the mark large on the right. It is
+built to survive the 1.6:1 crop WhatsApp makes of it, and it carries no typed
+address, so a change of address cannot leave it wrong (1 January 2027).

@@ -91,6 +91,7 @@ ok('share card counts match the quiz',
 
 const icons = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'];
 ok('icons exist and are referenced', icons.every((f) => fs.existsSync(path.join(root, f)) && html.includes(f)), icons.join(', '));
+ok('quiz mark sits in the masthead', /<div class="mast-top">[\s\S]{0,400}class="quiz-mark"[^>]*favicon\.svg/.test(html), 'masthead mark uses the favicon');
 
 // Nothing is fetched from another origin: no external scripts, styles, images or fonts.
 const assetRefs = (html.match(/(?:src|href)="([^"]+)"/g) || []).map((s) => s.replace(/^(?:src|href)="/, '').replace(/"$/, ''));
