@@ -21,6 +21,13 @@ another round. On a phone the row scrolls sideways rather than wrapping.
 without tapping five times, so each round has a reveal-all that also turns back
 into hide-all. Answers stay hidden by default so a team cannot read ahead.
 
+**Reveal all never moves the page.** Tapping it swaps the question lines for the
+answers in place, so the reader keeps their place and the page never scrolls
+itself. Only tapping one question scrolls, to keep that question in view. The
+first version scrolled the round to the top of the screen, and the per-question
+handler fired once per card, so a reveal could pull the page 200-600px under the
+reader's thumb (fixed 1 January 2027).
+
 **Answers in the accent colour, question in white.** Once a card is open the
 answer is the thing being read aloud, so it carries the colour and the heavier
 weight.

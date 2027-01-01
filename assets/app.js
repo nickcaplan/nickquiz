@@ -61,18 +61,30 @@
       section.classList.toggle('is-open-all', allOpen);
     }
     if (!btn.querySelector('.rl')) btn.textContent = openLabel;
+    /* Reveal or hide the whole round. The reader keeps their place: this never
+       scrolls the page, and the per-question handler below ignores the toggles
+       it causes, so a bulk reveal does not scroll once per question. */
     btn.addEventListener('click', function () {
       var open = btn.getAttribute('aria-expanded') !== 'true';
-      items.forEach(function (d) { d.open = open; });
+      var y = window.scrollY;
+      var heightBefore = Math.ceil(section.getBoundingClientRect().height);
+      items.forEach(function (d) {
+        if (d.open !== open) d.dataset.bulkToggle = '1';
+        d.open = open;
+      });
       sync();
-      if (!open) return;
-      /* Revealed: put the round at the top of the screen so the answers are in
-         view straight away rather than below the fold. */
-      var head = section.querySelector('.round-head') || section;
-      var headTop = head.getBoundingClientRect().top;
-      var lastBottom = items[items.length - 1].getBoundingClientRect().bottom;
-      if (headTop < barHeight() || lastBottom > window.innerHeight) {
-        window.scrollTo({ top: Math.max(0, window.scrollY + headTop - barHeight() - 6), behavior: 'instant' });
+      if (open) {
+        /* Revealing swaps five question lines for five answers, so the page gets
+           shorter. If the reader is at the end of it, the browser would pull them
+           up to the new end. Hold the round at its old height and put them back,
+           so nothing moves under their thumb. */
+        var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (y > maxScroll) {
+          section.style.minHeight = heightBefore + 'px';
+          window.scrollTo({ top: y, behavior: 'instant' });
+        }
+      } else {
+        section.style.minHeight = '';
       }
     });
     items.forEach(function (d) { d.addEventListener('toggle', sync); });
@@ -82,6 +94,9 @@
   /* --- keep the question you tapped in view when the answer opens --- */
   document.querySelectorAll('details.q').forEach(function (d) {
     d.addEventListener('toggle', function () {
+      /* A reveal-all or hide-all opens or closes a whole round at once. Leave the
+         page alone for those: only a question the reader tapped may move it. */
+      if (d.dataset.bulkToggle) { delete d.dataset.bulkToggle; return; }
       if (!d.open) return;
       var barH = barHeight();
       var rect = d.querySelector('summary').getBoundingClientRect();
