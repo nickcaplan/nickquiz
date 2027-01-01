@@ -42,9 +42,13 @@
   });
 
   safe(function () {
-    log('no-JS: the contact line is there and the full standfirst is not',
-      display('.sf-brief') !== 'none' && display('.sf-full') === 'none',
-      'sf-brief ' + display('.sf-brief') + ', sf-full ' + display('.sf-full'));
+    var standfirst = document.querySelector('.standfirst');
+    var fullStandfirstCount = document.querySelectorAll('.sf-full').length;
+    var hasRemovedCopy = !!standfirst && /Tap a question/i.test(standfirst.textContent);
+    log('no-JS: the contact line is there and no full standfirst content remains',
+      display('.sf-brief') !== 'none' && fullStandfirstCount === 0 && !hasRemovedCopy,
+      'sf-brief ' + display('.sf-brief') + ', sf-full elements ' + fullStandfirstCount +
+        ', old tap-the-question copy ' + (hasRemovedCopy ? 'present' : 'absent'));
     var link = document.querySelector('a.sf-mail');
     log('no-JS: the contact line is a mailto', !!link && link.getAttribute('href') === 'mailto:hello@websitesbynick.co.uk',
       link ? link.getAttribute('href') : 'no link');
