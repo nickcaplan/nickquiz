@@ -303,7 +303,7 @@
                   shown.remove();
                   /* The arrow has to reach the mark at every width, not just the
                      one it was tuned at, so measure the drawn tip at each. */
-                  var widths = [320, 360, 390, 412, 700, 720, 768, 1280];
+                  var widths = [320, 340, 360, 390, 412, 700, 720, 768, 1280];
                   var wi = 0;
                   function finish() {
                     qonly.remove();

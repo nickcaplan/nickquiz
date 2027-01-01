@@ -225,8 +225,17 @@
        pixel wider than the gap, which puts the head on the wordmark's centre. */
     var w = Math.round(tipX - left) + 1;
     var h = Math.round(b.bottom - tipY);
-    /* No room to point at it from here: leave the markup's own arrow. */
-    if (w < 6 || h < 8) return;
+    if (h < 8) return;
+    /* Where the line runs almost up to the wordmark's centre there is still an
+       arrow: keep a box wide enough to draw and slide it left so the head lands
+       on the centre, rather than leaving the markup's own arrow in the wrong
+       place. */
+    if (w < 12) {
+      w = 12;
+      svg.style.left = Math.round(tipX - (w - 1) - b.left) + 'px';
+    } else {
+      svg.style.left = '';
+    }
     var tail = Math.max(2, w - MAX_ARROW_W);
     var ex = w - 1, ey = 2;
     var c1x = tail + 0.32 * (w - tail), c2x = ex, c2y = Math.round(h * 0.55);
