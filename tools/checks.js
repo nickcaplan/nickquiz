@@ -91,6 +91,12 @@ ok('share card counts match the quiz',
 
 const icons = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'];
 ok('icons exist and are referenced', icons.every((f) => fs.existsSync(path.join(root, f)) && html.includes(f)), icons.join(', '));
+ok('no counts in the page or link metadata',
+  !/\d+\s*(questions|rounds|tie-breakers|spares)/i.test(
+    (html.match(/<meta name="description"[^>]*>/) || [''])[0] +
+    (html.match(/<meta property="og:description"[^>]*>/) || [''])[0] +
+    (html.match(/<p class="facts"/) || [''])[0]),
+  'description and og:description carry no totals');
 ok('maker mark sits in the masthead', /<header class="masthead">[\s\S]{0,900}class="quiz-mark"[\s\S]{0,400}nick-128\.jpg/.test(html), "masthead mark is Nick's photo");
 ok('one combined title in the masthead',
   /<h1 class="title">New Year's Eve Quiz <span class="title-year">2026<\/span><\/h1>/.test(html) && !/class="eyebrow"/.test(html),

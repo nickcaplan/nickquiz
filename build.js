@@ -96,7 +96,7 @@ let html = fs.readFileSync(path.join(root, 'templates', 'shell.html'), 'utf8');
 const map = {
   '{{title}}': esc(Q.title),
   '{{year}}': esc(Q.year),
-  '{{description}}': esc(Q.rounds.length + ' rounds and ' + totalQ + ' questions, plus tie-breakers and spares. Contact Nick for the answers.'),
+  '{{description}}': esc('A quiz for New Year\'s Eve. Contact Nick for the answers.'),
   '{{intro}}': esc(Q.intro),
   '{{facts}}': esc(facts),
   '{{chips}}': chips,
