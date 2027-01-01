@@ -131,9 +131,18 @@ a { color: var(--accent-soft); }
   color: var(--ink);
   font-size: 1rem;
 }
-/* The homepage has no answers, so it says where to get them instead. */
+/* The homepage has no answers, so it says where to get them instead: a line of
+   italic, ending in his address, which is a mailto the reader can tap. */
 html[data-view="questions"] .sf-full { display: none; }
 html:not([data-view="questions"]) .sf-brief { display: none; }
+.sf-brief { font-style: italic; }
+.sf-mail {
+  color: var(--accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.sf-mail:hover { color: var(--ink); }
 
 /* ---------- round chips ---------- */
 

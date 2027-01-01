@@ -244,8 +244,20 @@
                   main.querySelectorAll('summary, button, details').length === 0,
                   main.querySelectorAll('summary, button, details').length + ' interactive question elements');
                 log('questions-only view drops the answer sheet link', qdoc.querySelectorAll('.sheet').length === 0);
-                var sf = qdoc.querySelector('.standfirst');
-                log('questions-only view says it has no answers', !!sf && /Questions only/i.test(sf.textContent), sf ? sf.textContent : 'missing');
+                var sf = qdoc.querySelector('.sf-brief');
+                log('questions-only view points at Nick instead of answers',
+                  !!sf && /Contact Nick for the answers/i.test(sf.textContent) && !/Questions only/i.test(sf.textContent),
+                  sf ? sf.textContent : 'missing');
+                var mail = sf && sf.querySelector('a.sf-mail');
+                log('the contact line ends in a mailto to Nick',
+                  !!mail && mail.getAttribute('href') === 'mailto:hello@websitesbynick.co.uk' && /^hello@/.test(mail.textContent),
+                  mail ? mail.getAttribute('href') : 'no link');
+                log('the contact line is italic',
+                  !!sf && getComputedStyle(sf).fontStyle === 'italic',
+                  sf ? getComputedStyle(sf).fontStyle : 'missing');
+                log('the mailto is a full line to tap',
+                  !!mail && mail.getBoundingClientRect().height >= 18,
+                  mail ? Math.round(mail.getBoundingClientRect().height) + 'px tall' : 'no link');
                 log('questions-only view keeps the round chips', qdoc.querySelectorAll('.chip').length === 10,
                   qdoc.querySelectorAll('.chip').length + ' chips');
                 log('questions-only view says so in the tab title', /questions only$/i.test(qdoc.title), qdoc.title);
