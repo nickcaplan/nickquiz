@@ -66,6 +66,7 @@ a { color: var(--accent-soft); }
    way the footer credit does. It sits where the old brass Q sat, so the masthead
    is unchanged apart from the mark itself. */
 .quiz-mark {
+  position: relative;
   grid-column: 2;
   grid-row: 1;
   align-self: start;
@@ -131,9 +132,70 @@ a { color: var(--accent-soft); }
   color: var(--ink);
   font-size: 1rem;
 }
-/* The homepage has no answers, so it says where to get them instead. */
+/* The homepage has no answers, so it says where to get them instead: a line of
+   italic, ending in his address, which is a mailto the reader can tap. */
 html[data-view="questions"] .sf-full { display: none; }
 html:not([data-view="questions"]) .sf-brief { display: none; }
+.sf-brief { font-style: italic; position: relative; display: inline-block; }
+@media (max-width: 469px) {
+  .sf-brief { max-width: max(175px, calc(100% - 170px)); }
+}
+/* The whole line is the mailto, so there is nothing to copy out. The address is
+   not printed: a hand-drawn arrow curves up to point straight at the maker's
+   mark, which is where Nick is. app.js draws it from the end of this line to
+   6px under the wordmark, trimming the tail to 96px so a wide page gets a short
+   gesture rather than a line across the page. Without JavaScript, the static
+   SVG is anchored directly to the maker's mark in the template. */
+.sf-mail {
+  color: var(--accent-soft);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-right: 2px;
+}
+.sf-mail:hover { color: var(--ink); }
+/* No-JavaScript fallback: the arrow is positioned from the mark itself, so the
+   tip stays centred below it even when the contact line wraps. The 107px box
+   stays inside the viewport at phone widths; its tip is at x=96. */
+.quiz-mark .sf-arrow {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-96px);
+  width: 107px;
+  height: 48px;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--accent-soft);
+}
+.js .quiz-mark .sf-arrow { display: none; }
+.sf-brief .sf-arrow {
+  position: absolute;
+  left: calc(100% + 4px);
+  bottom: 0;
+  width: 52px;
+  height: 44px;
+  overflow: visible;
+  color: var(--accent-soft);
+}
+.sf-arrow path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* It draws itself once, like a pen: the line, then the head. Both paths carry
+   pathLength="100", so one pair of dash values animates an arrow of any size. */
+.sf-arrow-line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: sf-draw 700ms ease-out 250ms both; }
+.sf-arrow-head { stroke-dasharray: 100; stroke-dashoffset: 100; animation: sf-draw 320ms ease-out 900ms both; }
+/* The dash pattern leaves a round cap at the tip before the line starts, so the
+   stroke is invisible until its own turn comes. */
+@keyframes sf-draw { from { stroke-dashoffset: 100; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .sf-arrow-line, .sf-arrow-head { animation: none; stroke-dashoffset: 0; }
+}
 
 /* ---------- round chips ---------- */
 
@@ -219,7 +281,6 @@ main {
   line-height: 1.15;
   margin: 2px 0 4px;
 }
-.blurb { margin: 0; color: var(--ink-dim); font-size: 0.95rem; }
 
 .reveal-round {
   display: none;
@@ -319,12 +380,14 @@ main {
 
 /* ---------- questions-only view (a URL option) ---------- */
 
-/* app.js removes the answers from the page in this view; these rules cover the
-   moment before it runs and take away the things that only exist because there
-   is an answer behind them: the chevron, the reveal-all buttons, the sheet. */
+/* app.js removes the answers and the next-round cards from the page in this
+   view; these rules cover the moment before it runs, and the whole view when
+   JavaScript never runs: the chevron, the reveal-all buttons, the sheet and the
+   between-rounds cards all go. */
 html[data-view="questions"] .a,
 html[data-view="questions"] .chev,
 html[data-view="questions"] .reveal-round,
+html[data-view="questions"] .next,
 html[data-view="questions"] .sheet { display: none !important; }
 
 .q-only {

@@ -9,6 +9,8 @@
     document.body.appendChild(pre);
   }
   function safe(fn) { try { fn(); } catch (e) { out.push('ERROR ' + e.message); } }
+  /* If anything outside safe() throws, still leave the results where the runner can read them. */
+  window.addEventListener('error', function (ev) { out.push('ERROR uncaught: ' + ev.message); done(); });
 
   safe(function () {
     var btns = [].slice.call(document.querySelectorAll('.reveal-round'));
@@ -118,7 +120,7 @@
         document.querySelector('details.q').open = true;
         pair('question text', document.querySelector('.qt'));
         pair('answer text', document.querySelector('.q[open] .a p'));
-        pair('blurb', document.querySelector('.blurb'));
+        log('no round subheadings', !document.querySelector('.blurb'));
         pair('active chip', document.querySelector('.chip[aria-current="true"]'));
         pair('question number', document.querySelector('.q .qn'));
         log('no horizontal overflow', document.documentElement.scrollWidth <= window.innerWidth + 1, document.documentElement.scrollWidth + 'px content vs ' + window.innerWidth + 'px viewport');
@@ -244,8 +246,32 @@
                   main.querySelectorAll('summary, button, details').length === 0,
                   main.querySelectorAll('summary, button, details').length + ' interactive question elements');
                 log('questions-only view drops the answer sheet link', qdoc.querySelectorAll('.sheet').length === 0);
-                var sf = qdoc.querySelector('.standfirst');
-                log('questions-only view says it has no answers', !!sf && /Questions only/i.test(sf.textContent), sf ? sf.textContent : 'missing');
+                log('questions-only view has no next-round cards between the rounds',
+                  qdoc.querySelectorAll('.next').length === 0,
+                  qdoc.querySelectorAll('.next').length + ' next links');
+                var sf = qdoc.querySelector('.sf-brief');
+                log('questions-only view points at Nick instead of answers',
+                  !!sf && /Feel free to contact me for the answers/i.test(sf.textContent) && !/Questions only/i.test(sf.textContent),
+                  sf ? sf.textContent : 'missing');
+                var mail = sf && sf.querySelector('a.sf-mail');
+                log('the contact line is a mailto to Nick',
+                  !!mail && mail.getAttribute('href') === 'mailto:hello@websitesbynick.co.uk',
+                  mail ? mail.getAttribute('href') : 'no link');
+                log('the address is not printed on the page',
+                  !/hello@/i.test((sf && sf.textContent) || ''),
+                  sf ? sf.textContent : 'missing');
+                var arrowEls = sf ? [].slice.call(sf.querySelectorAll('svg.sf-arrow')) : [];
+                var arrow = arrowEls.filter(function (a) { return getComputedStyle(a).display !== 'none'; })[0] || null;
+                log('a drawn arrow points up towards the mark',
+                  !!arrow && !!arrow.querySelector('.sf-arrow-line') && !!arrow.querySelector('.sf-arrow-head') && arrow.getBoundingClientRect().width >= 10,
+                  arrow ? Math.round(arrow.getBoundingClientRect().width) + 'x' + Math.round(arrow.getBoundingClientRect().height) : 'no arrow');
+                log('the arrow is hidden from screen readers', !!arrow && arrow.getAttribute('aria-hidden') === 'true');
+                log('the contact line is italic',
+                  !!sf && getComputedStyle(sf).fontStyle === 'italic',
+                  sf ? getComputedStyle(sf).fontStyle : 'missing');
+                log('the mailto is a full 44px to tap',
+                  !!mail && mail.getBoundingClientRect().height >= 44,
+                  mail ? Math.round(mail.getBoundingClientRect().height) + 'px tall' : 'no link');
                 log('questions-only view keeps the round chips', qdoc.querySelectorAll('.chip').length === 10,
                   qdoc.querySelectorAll('.chip').length + ' chips');
                 log('questions-only view says so in the tab title', /questions only$/i.test(qdoc.title), qdoc.title);
@@ -263,8 +289,10 @@
                     log('?show keeps the reveal buttons', sdoc.querySelectorAll('.reveal-round').length === 10,
                       sdoc.querySelectorAll('.reveal-round').length + ' buttons');
                     log('?show keeps the answer sheet link', sdoc.querySelectorAll('.sheet').length === 1);
+                    log('?show keeps the next-round cards', sdoc.querySelectorAll('.next').length === 8,
+                      sdoc.querySelectorAll('.next').length + ' next links');
                     var ssf = sdoc.querySelector('.standfirst');
-                    log('?show keeps the tap-the-question line', !!ssf && /Tap a question/i.test(ssf.textContent), ssf ? ssf.textContent : 'missing');
+                    log('?show omits the full standfirst copy', !!ssf && !sdoc.querySelector('.sf-full') && !/Tap a question/i.test(ssf.textContent), ssf ? ssf.textContent : 'missing');
                     var brief = sdoc.querySelector('.sf-brief');
                     log('?show says nothing about contacting Nick',
                       !brief || sdoc.defaultView.getComputedStyle(brief).display === 'none',
@@ -273,10 +301,81 @@
                     out.push('ERROR ?show checks: ' + e.message);
                   }
                   shown.remove();
-                  qonly.remove();
-                  wide.remove();
-                  frame.remove();
-                  done();
+                  /* The arrow has to reach the mark at every width, not just the
+                     one it was tuned at, so measure the drawn tip at each. */
+                  var widths = [320, 339, 340, 360, 390, 412, 469, 470, 700, 719, 720, 768, 1280];
+                  var wi = 0;
+                  function finish() {
+                    qonly.remove();
+                    wide.remove();
+                    frame.remove();
+                    done();
+                  }
+                  function sweep() {
+                    if (wi >= widths.length) { finish(); return; }
+                    var w = widths[wi++];
+                    var fr = document.createElement('iframe');
+                    fr.style.cssText = 'position:fixed;left:-9999px;top:0;width:' + w + 'px;height:900px;border:0';
+                    fr.src = 'index.html';
+                    fr.onload = function () {
+                      setTimeout(function () {
+                        try {
+                          var d = fr.contentDocument;
+                          var svg = d.querySelector('.sf-arrow');
+                          var range = d.createRange();
+                          range.selectNodeContents(d.querySelector('.sf-mail'));
+                          var lineRects = range.getClientRects();
+                          var expectedLines = w < 470 ? 2 : 1;
+                          log('contact line wraps at ' + w + 'px', lineRects.length === expectedLines,
+                            lineRects.length + ' line boxes, expected ' + expectedLines);
+                          var line = svg.querySelector('.sf-arrow-line');
+                          var pt = line.getPointAtLength(line.getTotalLength());
+                          var sr = svg.getBoundingClientRect();
+                          var vb = svg.viewBox.baseVal;
+                          var tipX = sr.left + pt.x * (sr.width / vb.width);
+                          var tipY = sr.top + pt.y * (sr.height / vb.height);
+                          /* The wordmark's box, or the whole mark where the
+                             byline is hidden below 340px. */
+                          var wm = d.querySelector('.quiz-mark-who');
+                          var wr = (wm && wm.getClientRects().length)
+                            ? wm.getBoundingClientRect()
+                            : d.querySelector('.quiz-mark').getBoundingClientRect();
+                          var centre = wr.left + wr.width / 2;
+                          /* The ink the head must not touch: the byline's own
+                             glyph boxes, or the face. */
+                          var ink = [];
+                          if (wm && wm.getClientRects().length) {
+                            var rg = d.createRange();
+                            rg.selectNodeContents(wm);
+                            var lr = rg.getClientRects();
+                            for (var k = 0; k < lr.length; k++) {
+                              if (lr[k].width > 1 && lr[k].height > 1) ink.push(lr[k]);
+                            }
+                          }
+                          if (!ink.length) ink.push(d.querySelector('.quiz-mark img').getBoundingClientRect());
+                          var overlap = false;
+                          for (var j = 0; j < ink.length; j++) {
+                            var ir = ink[j];
+                            if (tipX > ir.left && tipX < ir.right && tipY > ir.top && tipY < ir.bottom) overlap = true;
+                          }
+                          var offCentre = Math.abs(tipX - centre);
+                          var below = tipY - wr.bottom;
+                          log('the arrow points up at the mark at ' + w + 'px',
+                            offCentre <= 1 && below >= 5 && below <= 9 && !overlap,
+                            'tip at ' + Math.round(tipX) + ',' + Math.round(tipY) + 'px, wordmark centre ' +
+                            Math.round(centre) + ' bottom ' + Math.round(wr.bottom) + ', off centre ' +
+                            Math.round(offCentre * 10) / 10 + 'px, ' + Math.round(below * 10) / 10 + 'px below, overlap ' + overlap +
+                            ', arrow ' + Math.round(sr.width) + 'x' + Math.round(sr.height));
+                        } catch (e) {
+                          out.push('ERROR arrow at ' + w + ': ' + e.message);
+                        }
+                        fr.remove();
+                        sweep();
+                      }, 80);
+                    };
+                    document.body.appendChild(fr);
+                  }
+                  sweep();
                 };
                 document.body.appendChild(shown);
                 return;

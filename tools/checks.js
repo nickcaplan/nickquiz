@@ -37,7 +37,7 @@ const all = []
   .concat(...Q.rounds.map((r) => r.questions))
   .concat(Q.tiebreaks, Q.spares);
 ok('every question has an answer', all.every((q) => q.a && String(q.a).trim().length > 0), all.filter((q) => !q.a).length + ' without an answer');
-ok('every round has a title and a line of context', Q.rounds.every((r) => r.title && r.blurb), Q.rounds.filter((r) => !r.title || !r.blurb).length + ' incomplete');
+ok('every round has a title and no subheading', Q.rounds.every((r) => r.title && !r.blurb), Q.rounds.filter((r) => !r.title || r.blurb).length + ' incomplete or with subheadings');
 ok('no next-year predictions', !Q.predictions && !/class="side"|predictions/.test(html), 'none in data or page');
 ok('no question repeats', new Set(all.map((q) => String(q.q).trim().toLowerCase())).size === all.length, all.length + ' items');
 ok('answer sheet link set', !!(Q.sheet && /^https:\/\//.test(Q.sheet.url || '')), Q.sheet ? Q.sheet.url : 'missing');
@@ -46,7 +46,7 @@ ok('answer sheet link set', !!(Q.sheet && /^https:\/\//.test(Q.sheet.url || ''))
 // Nick's rules: a British audience gets miles, feet and pounds, never metric;
 // ordinals are written 1st, 2nd, 3rd, never as words.
 const copy = [Q.title, Q.eyebrow, Q.intro, Q.sheet && Q.sheet.label]
-  .concat(...Q.rounds.map((r) => [r.title, r.blurb].concat(...r.questions.map((q) => [q.q, q.a]))))
+  .concat(...Q.rounds.map((r) => [r.title].concat(...r.questions.map((q) => [q.q, q.a]))))
   .concat(...Q.tiebreaks.map((t) => [t.q, t.a]), ...Q.spares.map((t) => [t.q, t.a]))
   .filter(Boolean);
 
@@ -68,6 +68,7 @@ const expected = questions + Q.tiebreaks.length + Q.spares.length;
 ok('built page has every question', details === expected, details + ' details of ' + expected);
 ok('ten revealable sections', (html.match(/class="reveal-round"/g) || []).length === 10, (html.match(/class="reveal-round"/g) || []).length + ' reveal buttons');
 ok('answers are hidden until revealed', !/<details class="q"[^>]*\sopen/.test(html), 'no open attribute on load');
+ok('no round subheadings are rendered', !/class="blurb"/.test(html), 'none');
 
 const ids = (html.match(/\sid="([^"]+)"/g) || []).map((s) => s.slice(5, -1));
 ok('ids are unique', new Set(ids).size === ids.length, ids.length + ' ids');
@@ -107,14 +108,24 @@ ok('?show brings the answers back',
   /=== '=show'/.test(html) && /=== 'show'/.test(html) && /mode\|view\)=show/.test(html) && /removeAttribute\('data-view'\)/.test(html),
   '?show, ?=show, ?mode=show and ?view=show; every other URL keeps the default');
 ok('the default view hides the answers before the script runs',
-  /html\[data-view="questions"\] \.a/.test(css) && /html\[data-view="questions"\] \.reveal-round/.test(css) && /html\[data-view="questions"\] \.sheet/.test(css),
-  'answers, chevrons, reveal buttons and the sheet link');
+  /html\[data-view="questions"\] \.a/.test(css) && /html\[data-view="questions"\] \.reveal-round/.test(css) && /html\[data-view="questions"\] \.sheet/.test(css) && /html\[data-view="questions"\] \.next/.test(css),
+  'answers, chevrons, reveal buttons, the sheet link and the between-rounds cards, with or without JavaScript');
 ok('the default view takes the answers out of the page',
   /getAttribute\('data-view'\) === 'questions'/.test(js) && /replaceChild/.test(js),
   'app.js swaps each question for a plain line, so no tap can reach an answer');
 ok('the default view says where the answers are',
-  /Contact Nick for the answers/.test(html) && !/No answers on this page/.test(html),
-  'Questions only. Contact Nick for the answers.');
+  /<a class="sf-mail" href="mailto:hello@websitesbynick\.co\.uk">Feel free to contact me for the answers!<\/a>/.test(html) &&
+  /<a class="quiz-mark"[\s\S]*?<svg class="sf-arrow" viewBox="0 0 107 48"[\s\S]*?class="sf-arrow-head"/.test(html) &&
+  /\.quiz-mark \.sf-arrow \{[^}]*top: calc\(100% \+ 4px\)[^}]*transform: translateX\(-96px\)/.test(css) &&
+  /\.sf-brief \.sf-arrow \{[^}]*position: absolute/.test(css) &&
+  !/No answers on this page/.test(html) && !/Questions only\./.test(html) && !/hello@/.test(html.replace(/href="mailto:[^"]*"/g, '')),
+  'the exact contact line is a mailto; the static arrow is anchored to the maker mark and JS can draw it from the contact line');
+ok('phone line wraps below 470px and the arrow anchors to its last line',
+  /@media \(max-width: 469px\)[\s\S]*?max-width: max\(175px, calc\(100% - 170px\)\)/.test(css) &&
+  /range\.selectNodeContents\(brief\.querySelector\('\.sf-mail'\)\)/.test(js) &&
+  /var left = \(lines\.length \? lines\[lines\.length - 1\]\.right : b\.right\) \+ 4/.test(js) &&
+  /MAX_ARROW_W = 96/.test(js),
+  'the 469px wrap and final-line start keep the 96px tail geometry');
 ok('maker mark names Nick and links to his site',
   /href="https:\/\/websitesbynick\.co\.uk"/.test(markBlock) && /Made by\s*<b>Nick<\/b>/.test(markBlock) && /aria-label="Made by Nick/.test(markBlock),
   markBlock ? 'one link, names Nick, labelled' : 'mark not found');

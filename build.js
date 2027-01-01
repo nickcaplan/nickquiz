@@ -56,7 +56,6 @@ const rounds = Q.rounds.map((r) => {
       <div class="round-head">
         <p class="kicker">Round ${r.n} of ${Q.rounds.length}</p>
         <h2 id="${r.id}-h">${esc(r.title)}</h2>
-        <p class="blurb">${esc(r.blurb)}</p>
         <button type="button" class="reveal-round" data-reveal="${r.id}" aria-expanded="false"><span class="rl">Reveal all ${numberWord(r.questions.length)}</span><span class="rl-ghost" aria-hidden="true">Hide all ${numberWord(r.questions.length)}</span></button>
       </div>
       <ol class="qs">
@@ -70,7 +69,6 @@ const tiebreaks = `    <section class="round" id="tiebreaks" aria-labelledby="ti
       <div class="round-head">
         <p class="kicker">Only if teams are level</p>
         <h2 id="tiebreaks-h">Tie-breakers</h2>
-        <p class="blurb">Use in order. Closest answer wins.</p>
         <button type="button" class="reveal-round" data-reveal="tiebreaks" aria-expanded="false"><span class="rl">Reveal all three</span><span class="rl-ghost" aria-hidden="true">Hide all three</span></button>
       </div>
       <ol class="qs">
@@ -82,7 +80,6 @@ const spares = `    <section class="round" id="spares" aria-labelledby="spares-h
       <div class="round-head">
         <p class="kicker">In reserve</p>
         <h2 id="spares-h">Spares</h2>
-        <p class="blurb">In reserve, in case a question has to be thrown out.</p>
         <button type="button" class="reveal-round" data-reveal="spares" aria-expanded="false"><span class="rl">Reveal all seven</span><span class="rl-ghost" aria-hidden="true">Hide all seven</span></button>
       </div>
       <ol class="qs">

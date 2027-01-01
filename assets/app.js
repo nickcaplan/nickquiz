@@ -22,6 +22,9 @@
     });
     Array.prototype.slice.call(document.querySelectorAll('.reveal-round')).forEach(function (b) { b.remove(); });
     Array.prototype.slice.call(document.querySelectorAll('.sheet')).forEach(function (el) { el.remove(); });
+    /* The next-round cards are for working through the answers; on a page with
+       no answers they are just something else between the rounds. */
+    Array.prototype.slice.call(document.querySelectorAll('.next')).forEach(function (el) { el.remove(); });
     document.title = document.title + ' - questions only';
   }
 
@@ -179,4 +182,99 @@
     window.addEventListener('resize', onScroll);
     onScroll();
   }
+})();
+
+/* The arrow points straight up at the maker's mark: its head finishes 6px
+   below the wordmark, centred under it, and its tail starts at the end of the
+   contact line. On a wide page the tail is trimmed to the last 96px so it stays
+   a short hand-drawn gesture rather than a line across the page. Below 340px
+   the wordmark is hidden, so it points up at the face instead. Without
+   JavaScript the markup's own short arrow shows instead. */
+(function () {
+  var svg = document.querySelector('.sf-arrow');
+  var brief = document.querySelector('.sf-brief');
+  var mark = document.querySelector('.quiz-mark');
+  if (!svg || !brief || !mark) return;
+  var line = svg.querySelector('.sf-arrow-line');
+  var head = svg.querySelector('.sf-arrow-head');
+  /* The markup arrow lives on the maker's mark so the no-JS fallback can use
+     that box as its anchor. Move it beside the contact line before drawing. */
+  brief.appendChild(svg);
+
+  function r1(n) { return Math.round(n * 10) / 10; }
+
+  /* The longest tail the arrow may have behind its head. Past this the gap to
+     the mark is a gesture, not a connector. */
+  var MAX_ARROW_W = 96;
+
+  /* The wordmark's box, or the whole mark where the byline is hidden below
+     340px. The arrow's head is centred under it. */
+  function wordmarkBox() {
+    var who = mark.querySelector('.quiz-mark-who');
+    if (who && who.getClientRects().length) return who.getBoundingClientRect();
+    return mark.getBoundingClientRect();
+  }
+
+  function draw() {
+    var b = brief.getBoundingClientRect();
+    var m = mark.getBoundingClientRect();
+    /* ?show hides the contact line; leave the arrow as the markup drew it. */
+    if (!b.width || !m.width) return;
+    var wr = wordmarkBox();
+    var range = document.createRange();
+    range.selectNodeContents(brief.querySelector('.sf-mail'));
+    var lines = range.getClientRects();
+    var left = (lines.length ? lines[lines.length - 1].right : b.right) + 4;
+    svg.style.left = Math.round(left - b.left) + 'px';
+    var tipX = wr.left + wr.width / 2;
+    var tipY = wr.bottom + 6;
+    /* The head sits one pixel in from the box's right edge, so the box runs a
+       pixel wider than the gap, which puts the head on the wordmark's centre. */
+    var w = Math.round(tipX - left) + 1;
+    var h = Math.round(b.bottom - tipY);
+    if (h < 8) return;
+    /* Where the line runs almost up to the wordmark's centre there is still an
+       arrow: keep a box wide enough to draw and slide it left so the head lands
+       on the centre, rather than leaving the markup's own arrow in the wrong
+       place. */
+    if (w < 12) {
+      w = 12;
+      svg.style.left = Math.round(tipX - (w - 1) - b.left) + 'px';
+    }
+    var tail = Math.max(2, w - MAX_ARROW_W);
+    var ex = w - 1, ey = 2;
+    var c1x = tail + 0.32 * (w - tail), c2x = ex, c2y = Math.round(h * 0.55);
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.style.width = w + 'px';
+    svg.style.height = h + 'px';
+    line.setAttribute('d',
+      'M' + r1(tail) + ' ' + (h - 2) +
+      ' C ' + r1(c1x) + ' ' + (h - 2) +
+      ', ' + c2x + ' ' + c2y +
+      ', ' + ex + ' ' + ey);
+    var dx = ex - c2x, dy = ey - c2y;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / len, uy = dy / len;
+    var px = -uy, py = ux;
+    /* A narrow chevron would sit on top of the incoming stroke and read as a
+       bend in the line rather than a head, so it opens wide enough that both
+       arms stand clear of it. */
+    var arm = 10, half = 10;
+    head.setAttribute('d',
+      'M' + r1(ex - ux * arm + px * half) + ' ' + r1(ey - uy * arm + py * half) +
+      ' L ' + ex + ' ' + ey +
+      ' L ' + r1(ex - ux * arm - px * half) + ' ' + r1(ey - uy * arm - py * half));
+  }
+
+  var queued = false;
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    window.setTimeout(function () { queued = false; draw(); }, 0);
+  }
+
+  draw();
+  window.addEventListener('resize', schedule);
+  window.addEventListener('orientationchange', schedule);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(schedule);
 })();

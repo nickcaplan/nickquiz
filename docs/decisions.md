@@ -69,6 +69,22 @@ lives in the data as `headline`, so a future year only changes the year. On a
 phone the title wraps to two lines beside the mark; on a laptop it is one (1
 January 2027).
 
+**No next-round cards on the questions page.** Each round ended with a card
+saying "Next: round 2, What will happen in 2027". On a page with no answers they
+are just another thing between the rounds, so the questions view removes them
+along with the reveal buttons and the sheet link. The ?show page keeps them,
+where they still walk you through the answers; Nick has been shown both and can
+say if they should go there too (1 January 2027).
+
+**The contact line is italic, and ends in his address.** "Questions only." came
+off the standfirst: the page is questions only and the tab title says so, so
+saying it again over the questions read as a warning rather than a welcome. What
+is left is one italic line, "Contact Nick for the answers:",
+ending in hello@websitesbynick.co.uk as a mailto, so a team that wants the answers
+taps the address instead of writing it down. Italic sets it apart from the
+questions below without a box or a rule. The address is the business one from
+Mythic Beasts, the same mailbox his site and his outreach use (1 January 2027).
+
 **The counts line is gone.** "40 questions · 3 tie-breakers · 7 spares" sat
 under the standfirst as a second line of small print. It was decoration dressed
 as information: the chips row already shows every round, the tie-breakers and
@@ -89,3 +105,5 @@ normal page. Nothing is a separate build: the view is set on `<html>` before the
 first paint so answers never flash up, and it defaults to questions, so a
 JavaScript-free browser gets the safe page rather than the answers (1 January
 2027).
+
+**No round subheadings.** The title is enough to identify each round; remove the explanatory lines beneath round titles, including the tie-breaker and spare sections (1 January 2027).

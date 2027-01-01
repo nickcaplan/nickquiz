@@ -12,7 +12,6 @@ window.QUIZ = {
       "id": "r1",
       "short": "2026",
       "title": "What happened in 2026",
-      "blurb": "All of these happened in 2026.",
       "questions": [
         {
           "n": 1,
@@ -46,7 +45,6 @@ window.QUIZ = {
       "id": "r2",
       "short": "2027",
       "title": "What will happen in 2027",
-      "blurb": "Already in the diary for 2027.",
       "questions": [
         {
           "n": 1,
@@ -80,7 +78,6 @@ window.QUIZ = {
       "id": "r3",
       "short": "Disease",
       "title": "Infectious diseases",
-      "blurb": "Bugs, jabs and one very old victory.",
       "questions": [
         {
           "n": 1,
@@ -114,7 +111,6 @@ window.QUIZ = {
       "id": "r4",
       "short": "Wildlife",
       "title": "Wildlife",
-      "blurb": "Big, fast, odd and heavily poached.",
       "questions": [
         {
           "n": 1,
@@ -148,7 +144,6 @@ window.QUIZ = {
       "id": "r5",
       "short": "Authors",
       "title": "Famous authors",
-      "blurb": "Books, pen names and one Belgian detective.",
       "questions": [
         {
           "n": 1,
@@ -182,7 +177,6 @@ window.QUIZ = {
       "id": "r6",
       "short": "French",
       "title": "French idioms",
-      "blurb": "Say what the phrase means, not what the words say. Bonus point for a Spanish or Italian equivalent if you have one.",
       "questions": [
         {
           "n": 1,
@@ -216,7 +210,6 @@ window.QUIZ = {
       "id": "r7",
       "short": "Turkey",
       "title": "Turkey",
-      "blurb": "Europe on one side, Asia on the other.",
       "questions": [
         {
           "n": 1,
@@ -250,7 +243,6 @@ window.QUIZ = {
       "id": "r8",
       "short": "Sri Lanka",
       "title": "Sri Lanka",
-      "blurb": "An island with a long memory.",
       "questions": [
         {
           "n": 1,
