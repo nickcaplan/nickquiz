@@ -113,10 +113,18 @@ ok('the default view takes the answers out of the page',
   /getAttribute\('data-view'\) === 'questions'/.test(js) && /replaceChild/.test(js),
   'app.js swaps each question for a plain line, so no tap can reach an answer');
 ok('the default view says where the answers are',
-  /<a class="sf-mail" href="mailto:hello@websitesbynick\.co\.uk">Feel free to contact me for the answers!<\/a><svg class="sf-arrow"/.test(html) &&
-  /pathLength="100"/.test(html) && /\.sf-arrow \{[^}]*position: absolute/.test(css) &&
+  /<a class="sf-mail" href="mailto:hello@websitesbynick\.co\.uk">Feel free to contact me for the answers!<\/a>/.test(html) &&
+  /<a class="quiz-mark"[\s\S]*?<svg class="sf-arrow" viewBox="0 0 107 48"[\s\S]*?class="sf-arrow-head"/.test(html) &&
+  /\.quiz-mark \.sf-arrow \{[^}]*top: calc\(100% \+ 4px\)[^}]*transform: translateX\(-96px\)/.test(css) &&
+  /\.sf-brief \.sf-arrow \{[^}]*position: absolute/.test(css) &&
   !/No answers on this page/.test(html) && !/Questions only\./.test(html) && !/hello@/.test(html.replace(/href="mailto:[^"]*"/g, '')),
-  'the line is a mailto with a drawn arrow and no printed address');
+  'the exact contact line is a mailto; the static arrow is anchored to the maker mark and JS can draw it from the contact line');
+ok('phone line wraps below 470px and the arrow anchors to its last line',
+  /@media \(max-width: 469px\)[\s\S]*?max-width: max\(175px, calc\(100% - 170px\)\)/.test(css) &&
+  /range\.selectNodeContents\(brief\.querySelector\('\.sf-mail'\)\)/.test(js) &&
+  /var left = \(lines\.length \? lines\[lines\.length - 1\]\.right : b\.right\) \+ 4/.test(js) &&
+  /MAX_ARROW_W = 96/.test(js),
+  'the 469px wrap and final-line start keep the 96px tail geometry');
 ok('maker mark names Nick and links to his site',
   /href="https:\/\/websitesbynick\.co\.uk"/.test(markBlock) && /Made by\s*<b>Nick<\/b>/.test(markBlock) && /aria-label="Made by Nick/.test(markBlock),
   markBlock ? 'one link, names Nick, labelled' : 'mark not found');
