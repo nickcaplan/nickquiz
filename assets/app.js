@@ -22,8 +22,6 @@
     });
     Array.prototype.slice.call(document.querySelectorAll('.reveal-round')).forEach(function (b) { b.remove(); });
     Array.prototype.slice.call(document.querySelectorAll('.sheet')).forEach(function (el) { el.remove(); });
-    var intro = document.querySelector('.standfirst');
-    if (intro) intro.textContent = 'Questions only. No answers on this page.';
     document.title = document.title + ' - questions only';
   }
 

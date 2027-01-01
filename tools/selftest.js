@@ -141,7 +141,7 @@
          small-phone case runs in a 320x568 iframe, where media queries see 320. */
       var frame = document.createElement('iframe');
       frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:568px;border:0';
-      frame.src = 'index.html';
+      frame.src = 'index.html?show';
       frame.onload = function () {
         try {
           var fdoc = frame.contentDocument, fwin = frame.contentWindow;
@@ -197,7 +197,7 @@
              line beside it. */
           var wide = document.createElement('iframe');
           wide.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:844px;border:0';
-          wide.src = 'index.html';
+          wide.src = 'index.html?show';
           wide.onload = function () {
             try {
               var wdoc = wide.contentDocument, wwin = wide.contentWindow;
@@ -207,8 +207,8 @@
                 var wfb = wf.getBoundingClientRect(), wwb = ww.getBoundingClientRect(), web = we.getBoundingClientRect();
                 log('byline shows on a 390px phone', wwb.height > 0 && wwb.width > 0, Math.round(wwb.width) + 'x' + Math.round(wwb.height));
                 log('byline is one line', wwb.height <= 16, wwb.height.toFixed(1) + 'px tall');
-                log('byline is flush with the face on the right', Math.abs(wwb.right - wfb.right) <= 1,
-                  'byline ends at ' + Math.round(wwb.right) + ', face at ' + Math.round(wfb.right));
+                log('byline is centred on the face', Math.abs((wwb.left + wwb.right) / 2 - (wfb.left + wfb.right) / 2) <= 1,
+                  'byline centre ' + Math.round((wwb.left + wwb.right) / 2) + ', face centre ' + Math.round((wfb.left + wfb.right) / 2));
                 log('byline sits under the face', wwb.top >= wfb.bottom - 1, 'gap ' + Math.round(wwb.top - wfb.bottom) + 'px');
                 var eyeLine = parseFloat(wwin.getComputedStyle(we).lineHeight) || 20;
                 log('eyebrow stays on one line beside the mark', web.height < 2 * eyeLine, web.height.toFixed(1) + 'px tall, one line is ' + eyeLine.toFixed(1) + 'px');
@@ -224,7 +224,7 @@
                of it, so there is nothing behind a tap to reach. */
             var qonly = document.createElement('iframe');
             qonly.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:844px;border:0';
-            qonly.src = 'index.html?questions';
+            qonly.src = 'index.html';
             qonly.onload = function () {
               try {
                 var qdoc = qonly.contentDocument;
@@ -248,6 +248,36 @@
                   qdoc.querySelectorAll('.chip').length + ' chips');
                 log('questions-only view says so in the tab title', /questions only$/i.test(qdoc.title), qdoc.title);
                 log('questions-only view still shows the maker mark', !!qdoc.querySelector('.quiz-mark'));
+                /* And the other way round: ?show must still be the answers view. */
+                var shown = document.createElement('iframe');
+                shown.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:844px;border:0';
+                shown.src = 'index.html?show';
+                shown.onload = function () {
+                  try {
+                    var sdoc = shown.contentDocument;
+                    log('?show brings every answer back',
+                      sdoc.querySelectorAll('details.q').length === 50 && sdoc.querySelectorAll('.a').length === 50,
+                      sdoc.querySelectorAll('details.q').length + ' disclosures, ' + sdoc.querySelectorAll('.a').length + ' answers');
+                    log('?show keeps the reveal buttons', sdoc.querySelectorAll('.reveal-round').length === 10,
+                      sdoc.querySelectorAll('.reveal-round').length + ' buttons');
+                    log('?show keeps the answer sheet link', sdoc.querySelectorAll('.sheet').length === 1);
+                    var ssf = sdoc.querySelector('.standfirst');
+                    log('?show keeps the tap-the-question line', !!ssf && /Tap a question/i.test(ssf.textContent), ssf ? ssf.textContent : 'missing');
+                    var brief = sdoc.querySelector('.sf-brief');
+                    log('?show says nothing about contacting Nick',
+                      !brief || sdoc.defaultView.getComputedStyle(brief).display === 'none',
+                      brief ? sdoc.defaultView.getComputedStyle(brief).display : 'no brief');
+                  } catch (e) {
+                    out.push('ERROR ?show checks: ' + e.message);
+                  }
+                  shown.remove();
+                  qonly.remove();
+                  wide.remove();
+                  frame.remove();
+                  done();
+                };
+                document.body.appendChild(shown);
+                return;
               } catch (e) {
                 out.push('ERROR questions-only checks: ' + e.message);
               }

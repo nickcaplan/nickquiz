@@ -52,19 +52,27 @@ Nick's photo in a thin brass ring with "Made by Nick" beside it, linking to
 websitesbynick.co.uk exactly as the footer credit does, so the top right of the
 page is his work rather than a letter. It keeps the Q's size and place: the face
 is 56px in the same corner, with the name set under it in the eyebrow's own
-letterspaced caps, a step smaller, on one line and flush with the face's right
-edge, so the pair reads as a signature rather than a badge. Under 340px the name
-would crowd the eyebrow, so the face carries the mark alone and the link keeps
-its label. The Q stays as the favicon, the home-screen icon and the share card,
+letterspaced caps, a step smaller, centred on the face rather than flush with
+its right edge, so the pair reads as a signature rather than a badge. The
+masthead is a two-column grid: the eyebrow and the title run down the left, the
+mark sits in the right column centred on the title's line, so the title and the
+mark share a row instead of the mark floating above the title. The name carries
+a small outbound arrow, because the mark leaves the page for Nick's site and a
+photograph on its own does not say so. Under 340px the name would crowd the
+eyebrow, so the face carries the mark alone and the link keeps its label. The Q stays as the favicon, the home-screen icon and the share card,
 where it is the quiz's own identity rather than the maker's (1 January 2027).
 
-**A questions-only view, switched by the URL.** `?questions` (and Nick's
-shorthand `?=questions`, plus `?mode=questions` and `?view=questions`) shows the
-questions with no answers at all: the answers are taken out of the page rather
-than hidden behind a tap, the reveal-all buttons and the chevrons go, and so does
-the footer link to the answer sheet, which would otherwise be the way round it.
-The standfirst says so and the tab title adds "- questions only", so a screen
-sharing the quiz cannot be mistaken for the normal page. Nothing is a separate
-build: the switch is read before the first paint so answers never flash up, and
-the normal page is untouched. Without JavaScript the view falls back to the
-normal page, which is the only thing it can do on a static host (1 January 2027).
+**The quiz homepage hides the answers; the URL puts them back.** A quiz page
+that shows every answer is no use to a room playing it, so the answers are gone
+by default: they are taken out of the page rather than hidden behind a tap, the
+reveal-all buttons and the chevrons go, and so does the footer link to the
+answer sheet, which would otherwise be the way round it. `?show` (and Nick's
+shorthand `?=show`, plus `?show=1`, `?mode=show` and `?view=show`) brings the
+tappable-answers page back, word for word what the site used to be. The
+standfirst swaps between the two: the homepage says "Questions only. Contact
+Nick for the answers." and the show view keeps the intro. The tab title adds
+"- questions only", so a screen sharing the quiz cannot be mistaken for the
+normal page. Nothing is a separate build: the view is set on `<html>` before the
+first paint so answers never flash up, and it defaults to questions, so a
+JavaScript-free browser gets the safe page rather than the answers (1 January
+2027).

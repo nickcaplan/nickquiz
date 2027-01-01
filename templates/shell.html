@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB" class="no-js">
+<html lang="en-GB" class="no-js" data-view="questions">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,19 +19,21 @@
 <meta property="og:image" content="{{site}}og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{{title}}: {{facts}}. Answers behind a tap.">
+<meta property="og:image:alt" content="{{title}}: {{facts}}. Contact Nick for the answers.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{{base}}assets/styles.css">
 <script>
-/* The questions-only view is a URL option: ?questions, ?=questions, ?mode=questions
-   or ?view=questions. It is set here, before anything paints, so the answers never
-   flash on screen. app.js then takes the answers out of the page altogether. */
+/* The homepage shows the questions with no answers. ?show is the quizmaster's
+   view, where each answer is behind a tap; ?questions (and ?=questions,
+   ?mode=questions, ?view=questions) asks for the default explicitly. The default
+   is in the markup rather than added here, so a reader without JavaScript still
+   gets the questions and no answers. */
 (function () {
   var q = (location.search || '').toLowerCase().replace(/^\?/, '');
-  var only = q === '=questions' || q === 'questions' || q === 'questions=1' ||
-    /(?:^|&)(?:mode|view)=questions(?:&|$)/.test(q);
+  var show = q === '=show' || q === 'show' || q === 'show=1' ||
+    /(?:^|&)(?:mode|view)=show(?:&|$)/.test(q);
   document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
-  if (only) document.documentElement.setAttribute('data-view', 'questions');
+  if (show) document.documentElement.removeAttribute('data-view');
 })();
 </script>
 </head>
@@ -41,13 +43,13 @@
 <header class="masthead">
   <div class="mast-top">
     <p class="eyebrow">{{eyebrow}}</p>
-    <a class="quiz-mark" href="https://websitesbynick.co.uk" target="_blank" rel="noopener" aria-label="Made by Nick, websitesbynick.co.uk">
+    <a class="quiz-mark" href="https://websitesbynick.co.uk" target="_blank" rel="noopener" aria-label="Made by Nick, opens websitesbynick.co.uk in a new tab">
       <img src="{{base}}assets/nick-128.jpg" width="56" height="56" alt="">
-      <span class="quiz-mark-who">Made by <b>Nick</b></span>
+      <span class="quiz-mark-who">Made by <b>Nick</b><span class="quiz-mark-out" aria-hidden="true">↗</span></span>
     </a>
   </div>
   <h1>The quiz</h1>
-  <p class="standfirst">{{intro}}</p>
+  <p class="standfirst"><span class="sf-full">{{intro}}</span><span class="sf-brief">Questions only. Contact Nick for the answers.</span></p>
   <p class="facts">{{facts}}</p>
 </header>
 

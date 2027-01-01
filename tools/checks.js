@@ -93,16 +93,19 @@ const icons = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'];
 ok('icons exist and are referenced', icons.every((f) => fs.existsSync(path.join(root, f)) && html.includes(f)), icons.join(', '));
 ok('maker mark sits in the masthead', /<div class="mast-top">[\s\S]{0,600}class="quiz-mark"[\s\S]{0,400}nick-128\.jpg/.test(html), "masthead mark is Nick's photo");
 const markBlock = (html.match(/<a class="quiz-mark"[\s\S]*?<\/a>/) || [''])[0];
-ok('questions-only view is a URL option',
-  /setAttribute\('data-view', 'questions'\)/.test(html) && /=== '=questions'/.test(html) && /mode\|view\)=questions/.test(html),
-  '?questions, ?=questions, ?mode=questions and ?view=questions');
-ok('questions-only view hides the answers before the script runs',
+ok('answers are off by default', /<html[^>]*data-view="questions"/.test(html), 'the homepage shows the questions, not the answers');
+ok('?show brings the answers back',
+  /=== '=show'/.test(html) && /=== 'show'/.test(html) && /mode\|view\)=show/.test(html) && /removeAttribute\('data-view'\)/.test(html),
+  '?show, ?=show, ?mode=show and ?view=show; every other URL keeps the default');
+ok('the default view hides the answers before the script runs',
   /html\[data-view="questions"\] \.a/.test(css) && /html\[data-view="questions"\] \.reveal-round/.test(css) && /html\[data-view="questions"\] \.sheet/.test(css),
   'answers, chevrons, reveal buttons and the sheet link');
-ok('questions-only view takes the answers out of the page',
+ok('the default view takes the answers out of the page',
   /getAttribute\('data-view'\) === 'questions'/.test(js) && /replaceChild/.test(js),
   'app.js swaps each question for a plain line, so no tap can reach an answer');
-
+ok('the default view says where the answers are',
+  /Contact Nick for the answers/.test(html) && !/No answers on this page/.test(html),
+  'Questions only. Contact Nick for the answers.');
 ok('maker mark names Nick and links to his site',
   /href="https:\/\/websitesbynick\.co\.uk"/.test(markBlock) && /Made by\s*<b>Nick<\/b>/.test(markBlock) && /aria-label="Made by Nick/.test(markBlock),
   markBlock ? 'one link, names Nick, labelled' : 'mark not found');

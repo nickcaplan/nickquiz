@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en-GB" class="no-js">
+<html lang="en-GB" class="no-js" data-view="questions">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nick's 2026 NYE Quiz</title>
-<meta name="description" content="8 rounds and 40 questions, plus tie-breakers and spares. Tap a question to reveal the answer.">
+<meta name="description" content="8 rounds and 40 questions, plus tie-breakers and spares. Contact Nick for the answers.">
 <meta name="theme-color" content="#0d1512">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
@@ -14,24 +14,26 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Websites by Nick">
 <meta property="og:title" content="Nick's 2026 NYE Quiz">
-<meta property="og:description" content="8 rounds and 40 questions, plus tie-breakers and spares. Tap a question to reveal the answer.">
+<meta property="og:description" content="8 rounds and 40 questions, plus tie-breakers and spares. Contact Nick for the answers.">
 <meta property="og:url" content="https://nye-2026-quiz.websitesbynick.co.uk/">
 <meta property="og:image" content="https://nye-2026-quiz.websitesbynick.co.uk/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Nick's 2026 NYE Quiz: 40 questions · 3 tie-breakers · 7 spares. Answers behind a tap.">
+<meta property="og:image:alt" content="Nick's 2026 NYE Quiz: 40 questions · 3 tie-breakers · 7 spares. Contact Nick for the answers.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/styles.css">
 <script>
-/* The questions-only view is a URL option: ?questions, ?=questions, ?mode=questions
-   or ?view=questions. It is set here, before anything paints, so the answers never
-   flash on screen. app.js then takes the answers out of the page altogether. */
+/* The homepage shows the questions with no answers. ?show is the quizmaster's
+   view, where each answer is behind a tap; ?questions (and ?=questions,
+   ?mode=questions, ?view=questions) asks for the default explicitly. The default
+   is in the markup rather than added here, so a reader without JavaScript still
+   gets the questions and no answers. */
 (function () {
   var q = (location.search || '').toLowerCase().replace(/^\?/, '');
-  var only = q === '=questions' || q === 'questions' || q === 'questions=1' ||
-    /(?:^|&)(?:mode|view)=questions(?:&|$)/.test(q);
+  var show = q === '=show' || q === 'show' || q === 'show=1' ||
+    /(?:^|&)(?:mode|view)=show(?:&|$)/.test(q);
   document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
-  if (only) document.documentElement.setAttribute('data-view', 'questions');
+  if (show) document.documentElement.removeAttribute('data-view');
 })();
 </script>
 </head>
@@ -41,13 +43,13 @@
 <header class="masthead">
   <div class="mast-top">
     <p class="eyebrow">New Year's Eve 2026</p>
-    <a class="quiz-mark" href="https://websitesbynick.co.uk" target="_blank" rel="noopener" aria-label="Made by Nick, websitesbynick.co.uk">
+    <a class="quiz-mark" href="https://websitesbynick.co.uk" target="_blank" rel="noopener" aria-label="Made by Nick, opens websitesbynick.co.uk in a new tab">
       <img src="assets/nick-128.jpg" width="56" height="56" alt="">
-      <span class="quiz-mark-who">Made by <b>Nick</b></span>
+      <span class="quiz-mark-who">Made by <b>Nick</b><span class="quiz-mark-out" aria-hidden="true">↗</span></span>
     </a>
   </div>
   <h1>The quiz</h1>
-  <p class="standfirst">Eight rounds of five. Tap a question to reveal its answer.</p>
+  <p class="standfirst"><span class="sf-full">Eight rounds of five. Tap a question to reveal its answer.</span><span class="sf-brief">Questions only. Contact Nick for the answers.</span></p>
   <p class="facts">40 questions · 3 tie-breakers · 7 spares</p>
 </header>
 

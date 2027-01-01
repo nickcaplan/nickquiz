@@ -52,7 +52,18 @@ a { color: var(--accent-soft); }
   max-width: var(--measure);
   margin: 0 auto;
   padding: 20px var(--pad) 10px;
+  /* Two columns: the eyebrow, then the title with the maker's mark on its line,
+     so the titles and the mark share one grid instead of the mark floating off
+     the top of the eyebrow. */
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 16px;
 }
+.masthead > .mast-top { display: contents; }
+.masthead > .mast-top .eyebrow { grid-column: 1; grid-row: 1; padding-top: 0; }
+.masthead > h1 { grid-column: 1; grid-row: 2; align-self: center; }
+.masthead > .standfirst,
+.masthead > .facts { grid-column: 1 / -1; }
 .eyebrow {
   margin: 0 0 2px;
   font-size: 0.8rem;
@@ -65,17 +76,16 @@ a { color: var(--accent-soft); }
    way the footer credit does. It sits where the old brass Q sat, so the masthead
    is unchanged apart from the mark itself. */
 .mast-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+  display: contents;
 }
-.mast-top .eyebrow { padding-top: 7px; }
 .quiz-mark {
-  flex: none;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  justify-self: end;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 7px;
   min-height: 44px;
   color: var(--ink-quiet);
@@ -101,9 +111,17 @@ a { color: var(--accent-soft); }
   text-transform: uppercase;
   font-weight: 600;
   white-space: nowrap;
-  text-align: right;
+  text-align: center;
 }
 .quiz-mark-who b { color: var(--accent-soft); font-weight: 600; }
+/* It opens his site in a new tab: say so with the same arrow the answer sheet uses. */
+.quiz-mark-out {
+  display: inline-block;
+  margin-left: 0.35em;
+  font-size: 0.95em;
+  letter-spacing: 0;
+  color: var(--accent-soft);
+}
 .quiz-mark:hover { color: var(--ink-dim); }
 .quiz-mark:hover img { border-color: var(--accent-soft); }
 .quiz-mark:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 12px; }
@@ -120,6 +138,11 @@ a { color: var(--accent-soft); }
   margin: 6px 0 0;
   color: var(--ink);
   font-size: 1rem;
+}
+/* The homepage has no answers, so it says where to get them instead. */
+html[data-view="questions"] .sf-full { display: none; }
+html:not([data-view="questions"]) .sf-brief { display: none; }
+.standfirst {
 }
 .facts {
   margin: 4px 0 0;
