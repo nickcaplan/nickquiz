@@ -185,9 +185,9 @@
 })();
 
 /* The arrow that points from the contact line up to the maker's mark is drawn to
-   the real gap between them, so its head always lands beside the mark: on a
-   narrow phone, on a wide desktop, and at every width in between. Without
-   JavaScript the markup's own short arrow shows instead. */
+   the real gap between them, in both directions, so its head always lands beside
+   the mark: on a narrow phone, on a wide desktop, and at every width in between.
+   Without JavaScript the markup's own short arrow shows instead. */
 (function () {
   var svg = document.querySelector('.sf-arrow');
   var brief = document.querySelector('.sf-brief');
@@ -195,7 +195,6 @@
   if (!svg || !brief || !mark) return;
   var line = svg.querySelector('.sf-arrow-line');
   var head = svg.querySelector('.sf-arrow-head');
-  var H = 44;
 
   function r1(n) { return Math.round(n * 10) / 10; }
 
@@ -205,19 +204,22 @@
     /* ?show hides the contact line; leave the arrow as the markup drew it. */
     if (!b.width || !m.width) return;
     var start = b.right + 4;
-    var tip = Math.max(m.left + 8, start + 30);
-    var w = Math.round(Math.min(460, Math.max(44, tip - start + 14)));
-    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + H);
+    var tipX = Math.max(m.left + 2, start + 30);   /* the mark's own box, clear of its letters */
+    var tipY = Math.round(m.bottom - 4);          /* inside the mark's own box */
+    var w = Math.round(Math.min(460, Math.max(44, tipX - start + 14)));
+    var h = Math.round(Math.min(240, Math.max(40, b.bottom - tipY + 2)));
+    var ex = w - 14, ey = 2;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
     svg.style.width = w + 'px';
-    svg.style.height = H + 'px';
-    var ex = w - 14, ey = 8;
-    var c1 = Math.round(w * 0.42), c2 = Math.round(w * 0.72);
-    line.setAttribute('d', 'M2 41 C ' + c1 + ' 38, ' + c2 + ' 26, ' + ex + ' ' + ey);
-    var dx = ex - c2, dy = ey - 26;
+    svg.style.height = h + 'px';
+    var c1x = Math.round(w * 0.42), c1y = h - 8;
+    var c2x = Math.round(w * 0.72), c2y = Math.round(h * 0.5);
+    line.setAttribute('d', 'M2 ' + (h - 4) + ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + ex + ' ' + ey);
+    var dx = ex - c2x, dy = ey - c2y;
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
     var ux = dx / len, uy = dy / len;
     var px = -uy, py = ux;
-    var arm = 11, half = 6;
+    var arm = 10, half = 5;
     head.setAttribute('d',
       'M' + r1(ex - ux * arm + px * half) + ' ' + r1(ey - uy * arm + py * half) +
       ' L ' + ex + ' ' + ey +

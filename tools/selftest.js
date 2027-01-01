@@ -327,11 +327,19 @@
                           var sr = svg.getBoundingClientRect();
                           var vb = svg.viewBox.baseVal;
                           var tipX = sr.left + pt.x * (sr.width / vb.width);
+                          var tipY = sr.top + pt.y * (sr.height / vb.height);
                           var m = d.querySelector('.quiz-mark').getBoundingClientRect();
                           var b = d.querySelector('.sf-brief').getBoundingClientRect();
+                          /* Both axes: a tip that reaches across but lands under
+                             the mark still misses it. */
+                          var insideX = tipX >= m.left && tipX <= m.right;
+                          var insideY = tipY >= m.top && tipY <= m.bottom;
                           log('the arrow reaches the mark at ' + w + 'px',
-                            sr.width >= 44 && tipX > b.right && tipX >= m.left - 20 && tipX <= m.right,
-                            'tip at ' + Math.round(tipX) + 'px, mark ' + Math.round(m.left) + '-' + Math.round(m.right) + 'px, arrow ' + Math.round(sr.width) + 'px wide');
+                            sr.width >= 44 && tipX > b.right && insideX && insideY,
+                            'tip at ' + Math.round(tipX) + ',' + Math.round(tipY) + 'px, mark x ' +
+                            Math.round(m.left) + '-' + Math.round(m.right) + ' y ' +
+                            Math.round(m.top) + '-' + Math.round(m.bottom) + ', arrow ' +
+                            Math.round(sr.width) + 'x' + Math.round(sr.height));
                         } catch (e) {
                           out.push('ERROR arrow at ' + w + ': ' + e.message);
                         }
