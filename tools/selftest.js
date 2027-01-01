@@ -328,18 +328,38 @@
                           var vb = svg.viewBox.baseVal;
                           var tipX = sr.left + pt.x * (sr.width / vb.width);
                           var tipY = sr.top + pt.y * (sr.height / vb.height);
-                          var m = d.querySelector('.quiz-mark').getBoundingClientRect();
-                          var b = d.querySelector('.sf-brief').getBoundingClientRect();
-                          /* Both axes: a tip that reaches across but lands under
-                             the mark still misses it. */
-                          var insideX = tipX >= m.left && tipX <= m.right;
-                          var insideY = tipY >= m.top && tipY <= m.bottom;
-                          log('the arrow reaches the mark at ' + w + 'px',
-                            sr.width >= 44 && tipX > b.right && insideX && insideY,
-                            'tip at ' + Math.round(tipX) + ',' + Math.round(tipY) + 'px, mark x ' +
-                            Math.round(m.left) + '-' + Math.round(m.right) + ' y ' +
-                            Math.round(m.top) + '-' + Math.round(m.bottom) + ', arrow ' +
-                            Math.round(sr.width) + 'x' + Math.round(sr.height));
+                          /* The mark's real ink: the byline's own glyph boxes, or
+                             the face where the byline is hidden below 340px. */
+                          var ink = [];
+                          var who = d.querySelector('.quiz-mark-who');
+                          if (who && who.getClientRects().length) {
+                            var rg = d.createRange();
+                            rg.selectNodeContents(who);
+                            var lr = rg.getClientRects();
+                            for (var k = 0; k < lr.length; k++) {
+                              if (lr[k].width > 1 && lr[k].height > 1) ink.push(lr[k]);
+                            }
+                          }
+                          if (!ink.length) ink.push(d.querySelector('.quiz-mark img').getBoundingClientRect());
+                          var overlap = false, inkLeft = Infinity, inkRight = -Infinity, inkBottom = -Infinity;
+                          for (var j = 0; j < ink.length; j++) {
+                            var ir = ink[j];
+                            inkLeft = Math.min(inkLeft, ir.left);
+                            inkRight = Math.max(inkRight, ir.right);
+                            inkBottom = Math.max(inkBottom, ir.bottom);
+                            if (tipX > ir.left && tipX < ir.right && tipY > ir.top && tipY < ir.bottom) overlap = true;
+                          }
+                          /* How far the tip stands off the ink: sideways when it
+                             comes in beside the letters, downwards when the line
+                             leaves no room and it has to come up underneath. */
+                          var reach = tipX < inkLeft ? inkLeft - tipX : (tipX <= inkRight ? tipY - inkBottom : -1);
+                          var capped = sr.width >= 96;
+                          var tipAt = 'tip at ' + Math.round(tipX) + ',' + Math.round(tipY) + 'px, ink x ' +
+                            Math.round(inkLeft) + '-' + Math.round(inkRight) + ' to y ' + Math.round(inkBottom) +
+                            ', stand-off ' + Math.round(reach) + 'px, arrow ' + Math.round(sr.width) + 'x' + Math.round(sr.height);
+                          log('the arrow stops clear of the mark at ' + w + 'px', !overlap && sr.width >= 44, tipAt);
+                          log(capped ? 'the capped arrow stops short at ' + w + 'px' : 'the arrow reaches the mark at ' + w + 'px',
+                            capped ? reach >= 20 : (reach >= 4 && reach <= 14), tipAt);
                         } catch (e) {
                           out.push('ERROR arrow at ' + w + ': ' + e.message);
                         }
