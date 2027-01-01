@@ -52,30 +52,75 @@ a { color: var(--accent-soft); }
   max-width: var(--measure);
   margin: 0 auto;
   padding: 20px var(--pad) 10px;
+  /* One title and the maker's mark: the title down the left, the mark up in the
+     top-right corner beside it, level with the first line of the title. */
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 16px;
 }
-.eyebrow {
-  margin: 0 0 2px;
-  font-size: 0.8rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent-soft);
-  font-weight: 600;
-}
-/* The quiz's own mark, top right, matching the share card and the home-screen
-   icon. Decoration only: the eyebrow beside it already says what this is. */
-.mast-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-.mast-top .eyebrow { padding-top: 7px; }
+.masthead > .title { grid-column: 1; grid-row: 1; align-self: start; }
+.masthead > .standfirst { grid-column: 1 / -1; }
+/* The year closes the title in the brass the old eyebrow was set in. */
+.title-year { color: var(--accent-soft); }
+/* The maker's mark, top right: Nick's face and his name, linking to his site the
+   way the footer credit does. It sits where the old brass Q sat, so the masthead
+   is unchanged apart from the mark itself. */
 .quiz-mark {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--ink-quiet);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.quiz-mark img {
   width: 56px;
   height: 56px;
-  border-radius: 13px;
-  flex: none;
+  border-radius: 50%;
   display: block;
+  flex: none;
+  border: 2px solid var(--accent);
+  box-sizing: border-box;
+}
+/* The byline is set like the eyebrow, a step smaller, so it reads as the same
+   voice rather than a badge stuck on the page. */
+.quiz-mark-who {
+  display: block;
+  font-size: 0.6rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: center;
+}
+.quiz-mark-who b { color: var(--accent-soft); font-weight: 600; }
+/* It opens his site in a new tab: say so with the same arrow the answer sheet uses. */
+.quiz-mark-out {
+  display: inline-block;
+  margin-left: 0.35em;
+  font-size: 0.95em;
+  letter-spacing: 0;
+  color: var(--accent-soft);
+}
+.quiz-mark:hover { color: var(--ink-dim); }
+.quiz-mark:hover img { border-color: var(--accent-soft); }
+.quiz-mark:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 12px; }
+/* Under 340px the name would crowd the eyebrow, so the face carries the mark
+   alone; it is still the same link, with its label. */
+@media (max-width: 339px) {
+  .quiz-mark-who { display: none; }
+}
+/* Between 340 and 359 the byline is still there and takes the width the eyebrow
+   needs, so the eyebrow steps down a size rather than wrapping beside the face. */
+@media (min-width: 340px) and (max-width: 359px) {
+  .masthead .eyebrow { font-size: 0.72rem; letter-spacing: 0.1em; }
 }
 .masthead h1 {
   font-size: clamp(1.7rem, 6vw, 2.6rem);
@@ -86,12 +131,9 @@ a { color: var(--accent-soft); }
   color: var(--ink);
   font-size: 1rem;
 }
-.facts {
-  margin: 4px 0 0;
-  color: var(--ink-quiet);
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-}
+/* The homepage has no answers, so it says where to get them instead. */
+html[data-view="questions"] .sf-full { display: none; }
+html:not([data-view="questions"]) .sf-brief { display: none; }
 
 /* ---------- round chips ---------- */
 
@@ -275,6 +317,24 @@ main {
   color: var(--accent-soft);
 }
 
+/* ---------- questions-only view (a URL option) ---------- */
+
+/* app.js removes the answers from the page in this view; these rules cover the
+   moment before it runs and take away the things that only exist because there
+   is an answer behind them: the chevron, the reveal-all buttons, the sheet. */
+html[data-view="questions"] .a,
+html[data-view="questions"] .chev,
+html[data-view="questions"] .reveal-round,
+html[data-view="questions"] .sheet { display: none !important; }
+
+.q-only {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-items: start;
+  gap: 10px;
+  padding: 14px;
+}
+
 /* ---------- reveal-all: answers first, no scrolling to find them ---------- */
 /* With the whole round revealed the questions are not what the quizmaster needs
    on screen; the answers are. Hide the question line and the chevron so five
@@ -365,11 +425,14 @@ main {
 
 @media (min-width: 720px) {
   .masthead { padding-top: 34px; }
+  /* The byline can speak up a little where there is room for it. */
+  .quiz-mark-who { font-size: 0.66rem; }
   .chips { max-width: 1080px; flex-wrap: nowrap; row-gap: 0; }
   .qt { font-size: 1.02rem; }
   .round { padding-top: 30px; }
   .qs { gap: 10px; }
   .q summary { padding: 16px; grid-template-columns: 30px 1fr 20px; }
+  .q-only { padding: 16px; grid-template-columns: 30px 1fr; }
   .a { padding: 0 16px 16px 56px; }
   .next { font-size: 1rem; }
 }

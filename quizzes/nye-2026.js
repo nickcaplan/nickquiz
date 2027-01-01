@@ -3,6 +3,7 @@ window.QUIZ = {
   "title": "Nick's 2026 NYE Quiz",
   "year": "2026",
   "eyebrow": "New Year's Eve 2026",
+  "headline": "New Year's Eve Quiz",
   "site": "https://nye-2026-quiz.websitesbynick.co.uk/",
   "intro": "Eight rounds of five. Tap a question to reveal its answer.",
   "rounds": [

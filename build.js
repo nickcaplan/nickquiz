@@ -96,7 +96,7 @@ let html = fs.readFileSync(path.join(root, 'templates', 'shell.html'), 'utf8');
 const map = {
   '{{title}}': esc(Q.title),
   '{{year}}': esc(Q.year),
-  '{{description}}': esc(Q.rounds.length + ' rounds and ' + totalQ + ' questions, plus tie-breakers and spares. Tap a question to reveal the answer.'),
+  '{{description}}': esc('A quiz for New Year\'s Eve. Contact Nick for the answers.'),
   '{{intro}}': esc(Q.intro),
   '{{facts}}': esc(facts),
   '{{chips}}': chips,
@@ -106,7 +106,7 @@ const map = {
   '{{slug}}': slug,
   '{{base}}': base,
   '{{site}}': Q.site || '',
-  '{{eyebrow}}': esc(Q.eyebrow || Q.title + ' ' + Q.year)
+  '{{headline}}': esc(Q.headline || Q.eyebrow || Q.title)
 };
 for (const [k, v] of Object.entries(map)) html = html.split(k).join(v);
 const outPath = path.join(root, outFile);

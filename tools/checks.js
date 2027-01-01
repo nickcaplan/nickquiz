@@ -91,7 +91,33 @@ ok('share card counts match the quiz',
 
 const icons = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'];
 ok('icons exist and are referenced', icons.every((f) => fs.existsSync(path.join(root, f)) && html.includes(f)), icons.join(', '));
-ok('quiz mark sits in the masthead', /<div class="mast-top">[\s\S]{0,400}class="quiz-mark"[^>]*favicon\.svg/.test(html), 'masthead mark uses the favicon');
+ok('no counts in the page or link metadata',
+  !/\d+\s*(questions|rounds|tie-breakers|spares)/i.test(
+    (html.match(/<meta name="description"[^>]*>/) || [''])[0] +
+    (html.match(/<meta property="og:description"[^>]*>/) || [''])[0] +
+    (html.match(/<p class="facts"/) || [''])[0]),
+  'description and og:description carry no totals');
+ok('maker mark sits in the masthead', /<header class="masthead">[\s\S]{0,900}class="quiz-mark"[\s\S]{0,400}nick-128\.jpg/.test(html), "masthead mark is Nick's photo");
+ok('one combined title in the masthead',
+  /<h1 class="title">New Year's Eve Quiz <span class="title-year">2026<\/span><\/h1>/.test(html) && !/class="eyebrow"/.test(html),
+  'the title carries the season, the quiz and the year; no separate eyebrow');
+const markBlock = (html.match(/<a class="quiz-mark"[\s\S]*?<\/a>/) || [''])[0];
+ok('answers are off by default', /<html[^>]*data-view="questions"/.test(html), 'the homepage shows the questions, not the answers');
+ok('?show brings the answers back',
+  /=== '=show'/.test(html) && /=== 'show'/.test(html) && /mode\|view\)=show/.test(html) && /removeAttribute\('data-view'\)/.test(html),
+  '?show, ?=show, ?mode=show and ?view=show; every other URL keeps the default');
+ok('the default view hides the answers before the script runs',
+  /html\[data-view="questions"\] \.a/.test(css) && /html\[data-view="questions"\] \.reveal-round/.test(css) && /html\[data-view="questions"\] \.sheet/.test(css),
+  'answers, chevrons, reveal buttons and the sheet link');
+ok('the default view takes the answers out of the page',
+  /getAttribute\('data-view'\) === 'questions'/.test(js) && /replaceChild/.test(js),
+  'app.js swaps each question for a plain line, so no tap can reach an answer');
+ok('the default view says where the answers are',
+  /Contact Nick for the answers/.test(html) && !/No answers on this page/.test(html),
+  'Questions only. Contact Nick for the answers.');
+ok('maker mark names Nick and links to his site',
+  /href="https:\/\/websitesbynick\.co\.uk"/.test(markBlock) && /Made by\s*<b>Nick<\/b>/.test(markBlock) && /aria-label="Made by Nick/.test(markBlock),
+  markBlock ? 'one link, names Nick, labelled' : 'mark not found');
 
 // Nothing is fetched from another origin: no external scripts, styles, images or fonts.
 const assetRefs = (html.match(/(?:src|href)="([^"]+)"/g) || []).map((s) => s.replace(/^(?:src|href)="/, '').replace(/"$/, ''));

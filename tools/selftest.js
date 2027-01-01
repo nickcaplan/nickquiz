@@ -119,7 +119,6 @@
         pair('question text', document.querySelector('.qt'));
         pair('answer text', document.querySelector('.q[open] .a p'));
         pair('blurb', document.querySelector('.blurb'));
-        pair('facts', document.querySelector('.facts'));
         pair('active chip', document.querySelector('.chip[aria-current="true"]'));
         pair('question number', document.querySelector('.q .qn'));
         log('no horizontal overflow', document.documentElement.scrollWidth <= window.innerWidth + 1, document.documentElement.scrollWidth + 'px content vs ' + window.innerWidth + 'px viewport');
@@ -141,7 +140,7 @@
          small-phone case runs in a 320x568 iframe, where media queries see 320. */
       var frame = document.createElement('iframe');
       frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:568px;border:0';
-      frame.src = 'index.html';
+      frame.src = 'index.html?show';
       frame.onload = function () {
         try {
           var fdoc = frame.contentDocument, fwin = frame.contentWindow;
@@ -169,18 +168,131 @@
           var wideShut = btn.getBoundingClientRect().width;
           log('reveal button keeps its width when the label swaps', Math.abs(wideOpen - wideShut) < 0.5,
             wideOpen.toFixed(2) + 'px vs ' + wideShut.toFixed(2) + 'px');
-          /* The mark sits top right and must not crowd the eyebrow at the narrowest width. */
+          /* The maker's mark sits top right: his face at 56px, and it must not
+             crowd the title at the narrowest width or push the page sideways. */
           var mark = fdoc.querySelector('.quiz-mark');
-          var eye = fdoc.querySelector('.mast-top .eyebrow');
-          if (mark && eye) {
-            var mb = mark.getBoundingClientRect(), eb = eye.getBoundingClientRect();
-            log('quiz mark sits top right on a 320px phone',
-              Math.round(mb.right) <= fwin.innerWidth && mb.left >= eb.right && Math.round(mb.width) === 56 && eb.top < mb.bottom,
+          var face = mark && mark.querySelector('img');
+          var eye = fdoc.querySelector('.masthead h1.title');
+          if (mark && face && eye) {
+            var mb = mark.getBoundingClientRect(), fb = face.getBoundingClientRect(), eb = eye.getBoundingClientRect();
+            log('maker mark sits top right on a 320px phone',
+              Math.round(mb.right) <= fwin.innerWidth && mb.left >= eb.right && Math.round(fb.width) === 56 && eb.top < mb.bottom,
               'mark ' + Math.round(mb.left) + '-' + Math.round(mb.right) + ' of ' + fwin.innerWidth +
-              ', eyebrow ends at ' + Math.round(eb.right) + ', mark ' + Math.round(mb.width) + 'px');
+              ', title ends at ' + Math.round(eb.right) + ', face ' + Math.round(fb.width) + 'px');
+            log('maker mark does not make the page scroll sideways',
+              fdoc.documentElement.scrollWidth <= fwin.innerWidth,
+              fdoc.documentElement.scrollWidth + 'px wide in a ' + fwin.innerWidth + 'px window');
+            log('maker mark is one link to Nick\'s site',
+              mark.tagName === 'A' && mark.getAttribute('href') === 'https://websitesbynick.co.uk' && !!mark.getAttribute('aria-label'),
+              mark.tagName + ' to ' + mark.getAttribute('href'));
+            log('maker mark keeps a 44px tap target',
+              Math.round(mb.height) >= 44,
+              Math.round(mb.height) + 'px tall');
           } else {
-            log('quiz mark sits top right on a 320px phone', false, 'mark or eyebrow missing');
+            log('maker mark sits top right on a 320px phone', false, 'mark, face or title missing');
           }
+          /* Where the name fits, it must sit centred under the face; and the
+             title must sit beside the mark without running into it. */
+          var wide = document.createElement('iframe');
+          wide.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:844px;border:0';
+          wide.src = 'index.html?show';
+          wide.onload = function () {
+            try {
+              var wdoc = wide.contentDocument, wwin = wide.contentWindow;
+              var wm = wdoc.querySelector('.quiz-mark'), wf = wm && wm.querySelector('img');
+              var ww = wdoc.querySelector('.quiz-mark-who'), we = wdoc.querySelector('.masthead h1.title');
+              if (wm && wf && ww && we) {
+                var wfb = wf.getBoundingClientRect(), wwb = ww.getBoundingClientRect(), web = we.getBoundingClientRect();
+                log('byline shows on a 390px phone', wwb.height > 0 && wwb.width > 0, Math.round(wwb.width) + 'x' + Math.round(wwb.height));
+                log('byline is one line', wwb.height <= 16, wwb.height.toFixed(1) + 'px tall');
+                log('byline is centred on the face', Math.abs((wwb.left + wwb.right) / 2 - (wfb.left + wfb.right) / 2) <= 1,
+                  'byline centre ' + Math.round((wwb.left + wwb.right) / 2) + ', face centre ' + Math.round((wfb.left + wfb.right) / 2));
+                log('byline sits under the face', wwb.top >= wfb.bottom - 1, 'gap ' + Math.round(wwb.top - wfb.bottom) + 'px');
+                var titleLine = parseFloat(wwin.getComputedStyle(we).lineHeight) || 30;
+                log('title takes at most two lines beside the mark', web.height <= 2 * titleLine + 4,
+                  web.height.toFixed(1) + 'px tall, two lines is ' + (2 * titleLine).toFixed(1) + 'px');
+                log('mark does not touch the title on a 390px phone', wm.getBoundingClientRect().left - web.right >= 12,
+                  'gap ' + Math.round(wm.getBoundingClientRect().left - web.right) + 'px');
+                log('mark sits up in the corner, level with the title',
+                  Math.abs(wm.getBoundingClientRect().top - web.top) <= 6,
+                  'mark top ' + Math.round(wm.getBoundingClientRect().top) + ', title top ' + Math.round(web.top));
+              } else {
+                log('byline shows on a 390px phone', false, 'mark, face, byline or title missing');
+              }
+            } catch (e) {
+              out.push('ERROR 390px mark checks: ' + e.message);
+            }
+            /* The questions-only view: the same page with the answers taken out
+               of it, so there is nothing behind a tap to reach. */
+            var qonly = document.createElement('iframe');
+            qonly.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:844px;border:0';
+            qonly.src = 'index.html';
+            qonly.onload = function () {
+              try {
+                var qdoc = qonly.contentDocument;
+                var main = qdoc.getElementById('main');
+                log('questions-only view keeps the questions', qdoc.querySelectorAll('.q-only').length === 50,
+                  qdoc.querySelectorAll('.q-only').length + ' question rows');
+                log('questions-only view has no answers at all', qdoc.querySelectorAll('.a').length === 0 && qdoc.querySelectorAll('details').length === 0,
+                  qdoc.querySelectorAll('.a').length + ' answer blocks, ' + qdoc.querySelectorAll('details').length + ' disclosures');
+                var firstAnswer = document.querySelector('.a p');
+                var answerText = firstAnswer ? firstAnswer.textContent.trim() : '';
+                log('questions-only view shows no answer text',
+                  !!answerText && main.textContent.indexOf(answerText) === -1,
+                  answerText ? 'looked for "' + answerText.slice(0, 24) + '"' : 'no answer to compare');
+                log('questions-only view has nothing to tap in the questions',
+                  main.querySelectorAll('summary, button, details').length === 0,
+                  main.querySelectorAll('summary, button, details').length + ' interactive question elements');
+                log('questions-only view drops the answer sheet link', qdoc.querySelectorAll('.sheet').length === 0);
+                var sf = qdoc.querySelector('.standfirst');
+                log('questions-only view says it has no answers', !!sf && /Questions only/i.test(sf.textContent), sf ? sf.textContent : 'missing');
+                log('questions-only view keeps the round chips', qdoc.querySelectorAll('.chip').length === 10,
+                  qdoc.querySelectorAll('.chip').length + ' chips');
+                log('questions-only view says so in the tab title', /questions only$/i.test(qdoc.title), qdoc.title);
+                log('questions-only view still shows the maker mark', !!qdoc.querySelector('.quiz-mark'));
+                /* And the other way round: ?show must still be the answers view. */
+                var shown = document.createElement('iframe');
+                shown.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:844px;border:0';
+                shown.src = 'index.html?show';
+                shown.onload = function () {
+                  try {
+                    var sdoc = shown.contentDocument;
+                    log('?show brings every answer back',
+                      sdoc.querySelectorAll('details.q').length === 50 && sdoc.querySelectorAll('.a').length === 50,
+                      sdoc.querySelectorAll('details.q').length + ' disclosures, ' + sdoc.querySelectorAll('.a').length + ' answers');
+                    log('?show keeps the reveal buttons', sdoc.querySelectorAll('.reveal-round').length === 10,
+                      sdoc.querySelectorAll('.reveal-round').length + ' buttons');
+                    log('?show keeps the answer sheet link', sdoc.querySelectorAll('.sheet').length === 1);
+                    var ssf = sdoc.querySelector('.standfirst');
+                    log('?show keeps the tap-the-question line', !!ssf && /Tap a question/i.test(ssf.textContent), ssf ? ssf.textContent : 'missing');
+                    var brief = sdoc.querySelector('.sf-brief');
+                    log('?show says nothing about contacting Nick',
+                      !brief || sdoc.defaultView.getComputedStyle(brief).display === 'none',
+                      brief ? sdoc.defaultView.getComputedStyle(brief).display : 'no brief');
+                  } catch (e) {
+                    out.push('ERROR ?show checks: ' + e.message);
+                  }
+                  shown.remove();
+                  qonly.remove();
+                  wide.remove();
+                  frame.remove();
+                  done();
+                };
+                document.body.appendChild(shown);
+                return;
+              } catch (e) {
+                out.push('ERROR questions-only checks: ' + e.message);
+              }
+              qonly.remove();
+              wide.remove();
+              frame.remove();
+              done();
+            };
+            document.body.appendChild(qonly);
+            return;
+          };
+          document.body.appendChild(wide);
+          return;
         } catch (e) {
           out.push('ERROR small-phone checks: ' + e.message);
         }
