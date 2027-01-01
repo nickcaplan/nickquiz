@@ -252,14 +252,22 @@
                   !!sf && /Contact Nick for the answers/i.test(sf.textContent) && !/Questions only/i.test(sf.textContent),
                   sf ? sf.textContent : 'missing');
                 var mail = sf && sf.querySelector('a.sf-mail');
-                log('the contact line ends in a mailto to Nick',
-                  !!mail && mail.getAttribute('href') === 'mailto:hello@websitesbynick.co.uk' && /^hello@/.test(mail.textContent),
+                log('the contact line is a mailto to Nick',
+                  !!mail && mail.getAttribute('href') === 'mailto:hello@websitesbynick.co.uk',
                   mail ? mail.getAttribute('href') : 'no link');
+                log('the address is not printed on the page',
+                  !/hello@/i.test((sf && sf.textContent) || ''),
+                  sf ? sf.textContent : 'missing');
+                var arrow = sf && sf.querySelector('svg.sf-arrow');
+                log('a drawn arrow points up towards the mark',
+                  !!arrow && !!arrow.querySelector('.sf-arrow-line') && !!arrow.querySelector('.sf-arrow-head') && arrow.getBoundingClientRect().width >= 40,
+                  arrow ? Math.round(arrow.getBoundingClientRect().width) + 'x' + Math.round(arrow.getBoundingClientRect().height) : 'no arrow');
+                log('the arrow is hidden from screen readers', !!arrow && arrow.getAttribute('aria-hidden') === 'true');
                 log('the contact line is italic',
                   !!sf && getComputedStyle(sf).fontStyle === 'italic',
                   sf ? getComputedStyle(sf).fontStyle : 'missing');
-                log('the mailto is a full line to tap',
-                  !!mail && mail.getBoundingClientRect().height >= 18,
+                log('the mailto is a full 44px to tap',
+                  !!mail && mail.getBoundingClientRect().height >= 44,
                   mail ? Math.round(mail.getBoundingClientRect().height) + 'px tall' : 'no link');
                 log('questions-only view keeps the round chips', qdoc.querySelectorAll('.chip').length === 10,
                   qdoc.querySelectorAll('.chip').length + ' chips');

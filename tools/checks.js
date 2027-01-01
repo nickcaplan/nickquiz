@@ -113,9 +113,9 @@ ok('the default view takes the answers out of the page',
   /getAttribute\('data-view'\) === 'questions'/.test(js) && /replaceChild/.test(js),
   'app.js swaps each question for a plain line, so no tap can reach an answer');
 ok('the default view says where the answers are',
-  /Contact Nick for the answers: <a class="sf-mail" href="mailto:hello@websitesbynick\.co\.uk">/.test(html) &&
-  !/No answers on this page/.test(html) && !/Questions only\./.test(html),
-  'Contact Nick for the answers, ending in a mailto');
+  /<a class="sf-mail" href="mailto:hello@websitesbynick\.co\.uk">Contact Nick for the answers<svg class="sf-arrow"/.test(html) &&
+  !/No answers on this page/.test(html) && !/Questions only\./.test(html) && !/hello@/.test(html.replace(/href="mailto:[^"]*"/g, '')),
+  'the line is a mailto with a drawn arrow and no printed address');
 ok('maker mark names Nick and links to his site',
   /href="https:\/\/websitesbynick\.co\.uk"/.test(markBlock) && /Made by\s*<b>Nick<\/b>/.test(markBlock) && /aria-label="Made by Nick/.test(markBlock),
   markBlock ? 'one link, names Nick, labelled' : 'mark not found');
