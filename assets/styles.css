@@ -281,7 +281,6 @@ main {
   line-height: 1.15;
   margin: 2px 0 4px;
 }
-.blurb { margin: 0; color: var(--ink-dim); font-size: 0.95rem; }
 
 .reveal-round {
   display: none;
