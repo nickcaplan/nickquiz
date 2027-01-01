@@ -303,7 +303,7 @@
                   shown.remove();
                   /* The arrow has to reach the mark at every width, not just the
                      one it was tuned at, so measure the drawn tip at each. */
-                  var widths = [320, 340, 360, 390, 412, 700, 720, 768, 1280];
+                  var widths = [320, 339, 340, 360, 390, 412, 469, 470, 700, 719, 720, 768, 1280];
                   var wi = 0;
                   function finish() {
                     qonly.remove();
@@ -322,6 +322,12 @@
                         try {
                           var d = fr.contentDocument;
                           var svg = d.querySelector('.sf-arrow');
+                          var range = d.createRange();
+                          range.selectNodeContents(d.querySelector('.sf-mail'));
+                          var lineRects = range.getClientRects();
+                          var expectedLines = w < 470 ? 2 : 1;
+                          log('contact line wraps at ' + w + 'px', lineRects.length === expectedLines,
+                            lineRects.length + ' line boxes, expected ' + expectedLines);
                           var line = svg.querySelector('.sf-arrow-line');
                           var pt = line.getPointAtLength(line.getTotalLength());
                           var sr = svg.getBoundingClientRect();
