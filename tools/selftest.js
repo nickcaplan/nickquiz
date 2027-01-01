@@ -160,8 +160,7 @@
           var last = items[items.length - 1].getBoundingClientRect();
           log('revealed round fits a 320x568 phone', last.bottom <= fwin.innerHeight,
             'last answer ends at ' + Math.round(last.bottom) + 'px of ' + fwin.innerHeight + ' (viewport ' + fwin.innerWidth + ')');
-          var qn = sec.querySelector('.qn').getBoundingClientRect();
-          var ans = sec.querySelector('.a p').getBoundingClientRect();
+          var qn = sec.querySelector('.qn').getBoundingClientRect();          var ans = sec.querySelector('.a p').getBoundingClientRect();
           log('answer clears the question number on a 320px phone', ans.left - qn.right >= 6,
             'gap ' + Math.round(ans.left - qn.right) + 'px');
           var btn = fdoc.querySelector('.reveal-round');
@@ -170,6 +169,18 @@
           var wideShut = btn.getBoundingClientRect().width;
           log('reveal button keeps its width when the label swaps', Math.abs(wideOpen - wideShut) < 0.5,
             wideOpen.toFixed(2) + 'px vs ' + wideShut.toFixed(2) + 'px');
+          /* The mark sits top right and must not crowd the eyebrow at the narrowest width. */
+          var mark = fdoc.querySelector('.quiz-mark');
+          var eye = fdoc.querySelector('.mast-top .eyebrow');
+          if (mark && eye) {
+            var mb = mark.getBoundingClientRect(), eb = eye.getBoundingClientRect();
+            log('quiz mark sits top right on a 320px phone',
+              Math.round(mb.right) <= fwin.innerWidth && mb.left >= eb.right && Math.round(mb.width) === 56 && eb.top < mb.bottom,
+              'mark ' + Math.round(mb.left) + '-' + Math.round(mb.right) + ' of ' + fwin.innerWidth +
+              ', eyebrow ends at ' + Math.round(eb.right) + ', mark ' + Math.round(mb.width) + 'px');
+          } else {
+            log('quiz mark sits top right on a 320px phone', false, 'mark or eyebrow missing');
+          }
         } catch (e) {
           out.push('ERROR small-phone checks: ' + e.message);
         }
