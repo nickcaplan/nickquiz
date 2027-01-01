@@ -114,6 +114,8 @@ ok('the default view takes the answers out of the page',
   'app.js swaps each question for a plain line, so no tap can reach an answer');
 ok('the default view says where the answers are',
   /<a class="sf-mail" href="mailto:hello@websitesbynick\.co\.uk">Contact Nick for the answers<svg class="sf-arrow"/.test(html) &&
+  /<svg class="sf-arrow sf-arrow--wide" viewBox="0 0 330 66"/.test(html) &&
+  /@media \(min-width: 720px\)[\s\S]{0,600}\.sf-arrow--wide/.test(css) &&
   !/No answers on this page/.test(html) && !/Questions only\./.test(html) && !/hello@/.test(html.replace(/href="mailto:[^"]*"/g, '')),
   'the line is a mailto with a drawn arrow and no printed address');
 ok('maker mark names Nick and links to his site',

@@ -164,11 +164,30 @@ html:not([data-view="questions"]) .sf-brief { display: none; }
   stroke-linejoin: round;
 }
 /* It draws itself once, like a pen: the line, then the head. */
-.sf-arrow-line { stroke-dasharray: 60; stroke-dashoffset: 60; animation: sf-draw 700ms ease-out 250ms forwards; }
-.sf-arrow-head { stroke-dasharray: 30; stroke-dashoffset: 30; animation: sf-draw 320ms ease-out 900ms forwards; }
+.sf-arrow-line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: sf-draw 700ms ease-out 250ms forwards; }
+.sf-arrow-head { stroke-dasharray: 100; stroke-dashoffset: 100; animation: sf-draw 320ms ease-out 900ms forwards; }
 @keyframes sf-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .sf-arrow-line, .sf-arrow-head { animation: none; stroke-dashoffset: 0; }
+}
+/* From tablet up the mark sits far to the right of the line, so a short arrow
+   would only gesture at it. This one is long enough to reach the mark, and it
+   hangs outside the line's box so the line stays where the phone version has
+   it. Below 720px it is not shown at all. */
+.sf-arrow--wide { display: none; }
+@media (min-width: 720px) {
+  .sf-brief { position: relative; display: inline-block; }
+  .sf-arrow { display: none; }
+  .sf-arrow--wide {
+    display: block;
+    position: absolute;
+    left: calc(100% + 4px);
+    bottom: -0.15em;
+    width: clamp(170px, calc(100vw - 440px), 330px);
+    height: auto;
+    margin-top: 0;
+    color: var(--accent-soft);
+  }
 }
 
 /* ---------- round chips ---------- */

@@ -9,6 +9,8 @@
     document.body.appendChild(pre);
   }
   function safe(fn) { try { fn(); } catch (e) { out.push('ERROR ' + e.message); } }
+  /* If anything outside safe() throws, still leave the results where the runner can read them. */
+  window.addEventListener('error', function (ev) { out.push('ERROR uncaught: ' + ev.message); done(); });
 
   safe(function () {
     var btns = [].slice.call(document.querySelectorAll('.reveal-round'));
@@ -258,11 +260,32 @@
                 log('the address is not printed on the page',
                   !/hello@/i.test((sf && sf.textContent) || ''),
                   sf ? sf.textContent : 'missing');
-                var arrow = sf && sf.querySelector('svg.sf-arrow');
+                var arrowEls = sf ? [].slice.call(sf.querySelectorAll('svg.sf-arrow')) : [];
+                var arrow = arrowEls.filter(function (a) { return getComputedStyle(a).display !== 'none'; })[0] || null;
                 log('a drawn arrow points up towards the mark',
                   !!arrow && !!arrow.querySelector('.sf-arrow-line') && !!arrow.querySelector('.sf-arrow-head') && arrow.getBoundingClientRect().width >= 40,
                   arrow ? Math.round(arrow.getBoundingClientRect().width) + 'x' + Math.round(arrow.getBoundingClientRect().height) : 'no arrow');
                 log('the arrow is hidden from screen readers', !!arrow && arrow.getAttribute('aria-hidden') === 'true');
+                if (window.innerWidth >= 720) {
+                  /* ?show hides the contact line, so flip this page into the questions
+                     view for the measurement and put it back afterwards. */
+                  var htmlEl = document.documentElement;
+                  var hadView = htmlEl.getAttribute('data-view');
+                  htmlEl.setAttribute('data-view', 'questions');
+                  var wideArrow = document.querySelector('.sf-arrow--wide');
+                  var phoneArrow = document.querySelector('.sf-arrow:not(.sf-arrow--wide)');
+                  var markEl = document.querySelector('.quiz-mark');
+                  var wb = wideArrow ? wideArrow.getBoundingClientRect() : { width: 0, right: 0 };
+                  var mb = markEl ? markEl.getBoundingClientRect() : { left: 0 };
+                  var phoneShown = !!phoneArrow && getComputedStyle(phoneArrow).display !== 'none';
+                  if (hadView === null) htmlEl.removeAttribute('data-view');
+                  log('the desktop arrow reaches the maker mark',
+                    !!wideArrow && getComputedStyle(wideArrow).display !== 'none' && wb.width > 250 &&
+                      (mb.left - wb.right) < 60 && (mb.left - wb.right) > -30,
+                    Math.round(wb.width) + 'px wide, head ' + Math.round(mb.left - wb.right) + 'px from the mark');
+                  log('the short phone arrow is put away on desktop', !phoneShown,
+                    phoneArrow ? 'phone arrow display ' + getComputedStyle(phoneArrow).display : 'no phone arrow');
+                }
                 log('the contact line is italic',
                   !!sf && getComputedStyle(sf).fontStyle === 'italic',
                   sf ? getComputedStyle(sf).fontStyle : 'missing');
