@@ -242,7 +242,10 @@
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
     var ux = dx / len, uy = dy / len;
     var px = -uy, py = ux;
-    var arm = 10, half = 5;
+    /* A narrow chevron would sit on top of the incoming stroke and read as a
+       bend in the line rather than a head, so it opens wide enough that both
+       arms stand clear of it. */
+    var arm = 10, half = 10;
     head.setAttribute('d',
       'M' + r1(ex - ux * arm + px * half) + ' ' + r1(ey - uy * arm + py * half) +
       ' L ' + ex + ' ' + ey +
