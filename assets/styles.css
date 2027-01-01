@@ -355,12 +355,14 @@ main {
 
 /* ---------- questions-only view (a URL option) ---------- */
 
-/* app.js removes the answers from the page in this view; these rules cover the
-   moment before it runs and take away the things that only exist because there
-   is an answer behind them: the chevron, the reveal-all buttons, the sheet. */
+/* app.js removes the answers and the next-round cards from the page in this
+   view; these rules cover the moment before it runs, and the whole view when
+   JavaScript never runs: the chevron, the reveal-all buttons, the sheet and the
+   between-rounds cards all go. */
 html[data-view="questions"] .a,
 html[data-view="questions"] .chev,
 html[data-view="questions"] .reveal-round,
+html[data-view="questions"] .next,
 html[data-view="questions"] .sheet { display: none !important; }
 
 .q-only {

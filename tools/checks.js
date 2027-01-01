@@ -107,8 +107,8 @@ ok('?show brings the answers back',
   /=== '=show'/.test(html) && /=== 'show'/.test(html) && /mode\|view\)=show/.test(html) && /removeAttribute\('data-view'\)/.test(html),
   '?show, ?=show, ?mode=show and ?view=show; every other URL keeps the default');
 ok('the default view hides the answers before the script runs',
-  /html\[data-view="questions"\] \.a/.test(css) && /html\[data-view="questions"\] \.reveal-round/.test(css) && /html\[data-view="questions"\] \.sheet/.test(css),
-  'answers, chevrons, reveal buttons and the sheet link');
+  /html\[data-view="questions"\] \.a/.test(css) && /html\[data-view="questions"\] \.reveal-round/.test(css) && /html\[data-view="questions"\] \.sheet/.test(css) && /html\[data-view="questions"\] \.next/.test(css),
+  'answers, chevrons, reveal buttons, the sheet link and the between-rounds cards, with or without JavaScript');
 ok('the default view takes the answers out of the page',
   /getAttribute\('data-view'\) === 'questions'/.test(js) && /replaceChild/.test(js),
   'app.js swaps each question for a plain line, so no tap can reach an answer');
