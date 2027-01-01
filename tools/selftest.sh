@@ -12,8 +12,9 @@ html = html.replace('</body>', '<script>' + js + '</script></body>')
 open('.selftest.html', 'w', encoding='utf-8').write(html)
 PY
 # The page is opened with ?show: the answers view, where the answer checks live.
-# width:height - a small phone, an ordinary phone, a desktop.
-for wh in 320:568 390:844 1280:900; do
+# The test includes real iframes for the requested widths; headless Chrome itself
+# clamps outer windows below 500px, so only the 1280px outer run is meaningful.
+for wh in 1280:900; do
   w=${wh%%:*}; h=${wh##*:}
   echo "=== width $w x $h"
   "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars --virtual-time-budget=4000 \
@@ -37,10 +38,11 @@ import re
 html = open('index.html', encoding='utf-8').read()
 html = re.sub(r'<script\b[^>]*>.*?</script>', '', html, flags=re.S | re.I)
 html = re.sub(r'<script\b[^>]*/>', '', html, flags=re.I)
+open('.nojs-page.html', 'w', encoding='utf-8').write(html)
 js = open('tools/nojs-selftest.js', encoding='utf-8').read()
 open('.nojs-selftest.html', 'w', encoding='utf-8').write(html.replace('</body>', '<script>' + js + '</script></body>'))
 PY
-for wh in 320:568 390:844 1280:900; do
+for wh in 1280:900; do
   w=${wh%%:*}; h=${wh##*:}
   echo "=== no JavaScript, width $w x $h"
   "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars --virtual-time-budget=4000 \
@@ -56,5 +58,5 @@ print('no-JS width %s: %d checks, %d failed' % (sys.argv[1], len(text.splitlines
 sys.exit(1 if (bad or not text) else 0)
 PY
 done
-rm -f .nojs-selftest.html
+rm -f .nojs-selftest.html .nojs-page.html
 exit $fail
