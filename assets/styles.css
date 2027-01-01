@@ -66,6 +66,7 @@ a { color: var(--accent-soft); }
    way the footer credit does. It sits where the old brass Q sat, so the masthead
    is unchanged apart from the mark itself. */
 .quiz-mark {
+  position: relative;
   grid-column: 2;
   grid-row: 1;
   align-self: start;
@@ -136,12 +137,15 @@ a { color: var(--accent-soft); }
 html[data-view="questions"] .sf-full { display: none; }
 html:not([data-view="questions"]) .sf-brief { display: none; }
 .sf-brief { font-style: italic; position: relative; display: inline-block; }
+@media (max-width: 469px) {
+  .sf-brief { max-width: max(175px, calc(100% - 170px)); }
+}
 /* The whole line is the mailto, so there is nothing to copy out. The address is
    not printed: a hand-drawn arrow curves up to point straight at the maker's
    mark, which is where Nick is. app.js draws it from the end of this line to
    6px under the wordmark, trimming the tail to 96px so a wide page gets a short
-   gesture rather than a line across the page; this box is the fallback for a
-   reader without JavaScript. */
+   gesture rather than a line across the page. Without JavaScript, the static
+   SVG is anchored directly to the maker's mark in the template. */
 .sf-mail {
   color: var(--accent-soft);
   text-decoration: none;
@@ -151,7 +155,22 @@ html:not([data-view="questions"]) .sf-brief { display: none; }
   padding-right: 2px;
 }
 .sf-mail:hover { color: var(--ink); }
-.sf-arrow {
+/* No-JavaScript fallback: the arrow is positioned from the mark itself, so the
+   tip stays centred below it even when the contact line wraps. The 107px box
+   stays inside the viewport at phone widths; its tip is at x=96. */
+.quiz-mark .sf-arrow {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-96px);
+  width: 107px;
+  height: 48px;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--accent-soft);
+}
+.js .quiz-mark .sf-arrow { display: none; }
+.sf-brief .sf-arrow {
   position: absolute;
   left: calc(100% + 4px);
   bottom: 0;
