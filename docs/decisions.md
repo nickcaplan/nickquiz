@@ -105,3 +105,5 @@ normal page. Nothing is a separate build: the view is set on `<html>` before the
 first paint so answers never flash up, and it defaults to questions, so a
 JavaScript-free browser gets the safe page rather than the answers (1 January
 2027).
+
+**No round subheadings.** The title is enough to identify each round; remove the explanatory lines beneath round titles, including the tie-breaker and spare sections (1 January 2027).
