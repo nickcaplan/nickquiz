@@ -119,7 +119,6 @@
         pair('question text', document.querySelector('.qt'));
         pair('answer text', document.querySelector('.q[open] .a p'));
         pair('blurb', document.querySelector('.blurb'));
-        pair('facts', document.querySelector('.facts'));
         pair('active chip', document.querySelector('.chip[aria-current="true"]'));
         pair('question number', document.querySelector('.q .qn'));
         log('no horizontal overflow', document.documentElement.scrollWidth <= window.innerWidth + 1, document.documentElement.scrollWidth + 'px content vs ' + window.innerWidth + 'px viewport');

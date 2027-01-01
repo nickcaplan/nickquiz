@@ -62,8 +62,7 @@ a { color: var(--accent-soft); }
 .masthead > .mast-top { display: contents; }
 .masthead > .mast-top .eyebrow { grid-column: 1; grid-row: 1; padding-top: 0; }
 .masthead > h1 { grid-column: 1; grid-row: 2; align-self: center; }
-.masthead > .standfirst,
-.masthead > .facts { grid-column: 1 / -1; }
+.masthead > .standfirst { grid-column: 1 / -1; }
 .eyebrow {
   margin: 0 0 2px;
   font-size: 0.8rem;
@@ -147,14 +146,6 @@ a { color: var(--accent-soft); }
 /* The homepage has no answers, so it says where to get them instead. */
 html[data-view="questions"] .sf-full { display: none; }
 html:not([data-view="questions"]) .sf-brief { display: none; }
-.standfirst {
-}
-.facts {
-  margin: 4px 0 0;
-  color: var(--ink-quiet);
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-}
 
 /* ---------- round chips ---------- */
 

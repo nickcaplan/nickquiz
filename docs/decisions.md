@@ -62,6 +62,12 @@ photograph on its own does not say so. Under 340px the name would crowd the
 eyebrow, so the face carries the mark alone and the link keeps its label. The Q stays as the favicon, the home-screen icon and the share card,
 where it is the quiz's own identity rather than the maker's (1 January 2027).
 
+**The counts line is gone.** "40 questions · 3 tie-breakers · 7 spares" sat
+under the standfirst as a second line of small print. It was decoration dressed
+as information: the chips row already shows every round, the tie-breakers and
+the spares, and a room playing the quiz does not need the totals. Removed on
+Nick's word (1 January 2027).
+
 **The quiz homepage hides the answers; the URL puts them back.** A quiz page
 that shows every answer is no use to a room playing it, so the answers are gone
 by default: they are taken out of the page rather than hidden behind a tap, the
