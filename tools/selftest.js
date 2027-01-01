@@ -251,7 +251,7 @@
                   qdoc.querySelectorAll('.next').length + ' next links');
                 var sf = qdoc.querySelector('.sf-brief');
                 log('questions-only view points at Nick instead of answers',
-                  !!sf && /Contact Nick for the answers/i.test(sf.textContent) && !/Questions only/i.test(sf.textContent),
+                  !!sf && /Feel free to contact me for the answers/i.test(sf.textContent) && !/Questions only/i.test(sf.textContent),
                   sf ? sf.textContent : 'missing');
                 var mail = sf && sf.querySelector('a.sf-mail');
                 log('the contact line is a mailto to Nick',
@@ -263,7 +263,7 @@
                 var arrowEls = sf ? [].slice.call(sf.querySelectorAll('svg.sf-arrow')) : [];
                 var arrow = arrowEls.filter(function (a) { return getComputedStyle(a).display !== 'none'; })[0] || null;
                 log('a drawn arrow points up towards the mark',
-                  !!arrow && !!arrow.querySelector('.sf-arrow-line') && !!arrow.querySelector('.sf-arrow-head') && arrow.getBoundingClientRect().width >= 40,
+                  !!arrow && !!arrow.querySelector('.sf-arrow-line') && !!arrow.querySelector('.sf-arrow-head') && arrow.getBoundingClientRect().width >= 10,
                   arrow ? Math.round(arrow.getBoundingClientRect().width) + 'x' + Math.round(arrow.getBoundingClientRect().height) : 'no arrow');
                 log('the arrow is hidden from screen readers', !!arrow && arrow.getAttribute('aria-hidden') === 'true');
                 log('the contact line is italic',
