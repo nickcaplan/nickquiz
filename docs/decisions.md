@@ -51,8 +51,9 @@ eyebrow beside it did not already say, so it read as decoration. The mark is now
 Nick's photo in a thin brass ring with "Made by Nick" beside it, linking to
 websitesbynick.co.uk exactly as the footer credit does, so the top right of the
 page is his work rather than a letter. It keeps the Q's size and place: the face
-is 56px in the same corner, and the name is set in the masthead's own letterspaced
-caps at 10px so it sits quiet. On the narrowest phones the name would crowd the
-eyebrow, so below 360px the face carries the mark alone and the link keeps its
-label. The Q stays as the favicon, the home-screen icon and the share card, where
-it is the quiz's own identity rather than the maker's (1 January 2027).
+is 56px in the same corner, with the name set under it in the eyebrow's own
+letterspaced caps, a step smaller, on one line and flush with the face's right
+edge, so the pair reads as a signature rather than a badge. Under 340px the name
+would crowd the eyebrow, so the face carries the mark alone and the link keeps
+its label. The Q stays as the favicon, the home-screen icon and the share card,
+where it is the quiz's own identity rather than the maker's (1 January 2027).

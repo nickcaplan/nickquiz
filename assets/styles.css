@@ -74,8 +74,9 @@ a { color: var(--accent-soft); }
 .quiz-mark {
   flex: none;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
   min-height: 44px;
   color: var(--ink-quiet);
   text-decoration: none;
@@ -90,23 +91,25 @@ a { color: var(--accent-soft); }
   border: 2px solid var(--accent);
   box-sizing: border-box;
 }
+/* The byline is set like the eyebrow, a step smaller, so it reads as the same
+   voice rather than a badge stuck on the page. */
 .quiz-mark-who {
   display: block;
-  font-size: 0.63rem;
-  line-height: 1.3;
-  letter-spacing: 0.12em;
+  font-size: 0.6rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 600;
+  white-space: nowrap;
   text-align: right;
 }
-.quiz-mark-who b { display: block; color: var(--accent-soft); font-weight: 600; }
+.quiz-mark-who b { color: var(--accent-soft); font-weight: 600; }
 .quiz-mark:hover { color: var(--ink-dim); }
 .quiz-mark:hover img { border-color: var(--accent-soft); }
-.quiz-mark:hover b { color: var(--accent-soft); }
-.quiz-mark:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 40px; }
-/* On the narrowest phones the name would crowd the eyebrow, so the face carries
-   the mark alone; it is still the same link, with the label on it. */
-@media (max-width: 359px) {
+.quiz-mark:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 12px; }
+/* Under 340px the name would crowd the eyebrow, so the face carries the mark
+   alone; it is still the same link, with its label. */
+@media (max-width: 339px) {
   .quiz-mark-who { display: none; }
 }
 .masthead h1 {
@@ -397,6 +400,8 @@ main {
 
 @media (min-width: 720px) {
   .masthead { padding-top: 34px; }
+  /* The byline can speak up a little where there is room for it. */
+  .quiz-mark-who { font-size: 0.66rem; }
   .chips { max-width: 1080px; flex-wrap: nowrap; row-gap: 0; }
   .qt { font-size: 1.02rem; }
   .round { padding-top: 30px; }

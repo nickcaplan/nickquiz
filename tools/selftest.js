@@ -192,6 +192,40 @@
           } else {
             log('maker mark sits top right on a 320px phone', false, 'mark, face or eyebrow missing');
           }
+          /* Where the name fits, it must sit under the face, on one line, and
+             flush with the face's right edge; and the eyebrow must stay on one
+             line beside it. */
+          var wide = document.createElement('iframe');
+          wide.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:844px;border:0';
+          wide.src = 'index.html';
+          wide.onload = function () {
+            try {
+              var wdoc = wide.contentDocument, wwin = wide.contentWindow;
+              var wm = wdoc.querySelector('.quiz-mark'), wf = wm && wm.querySelector('img');
+              var ww = wdoc.querySelector('.quiz-mark-who'), we = wdoc.querySelector('.mast-top .eyebrow');
+              if (wm && wf && ww && we) {
+                var wfb = wf.getBoundingClientRect(), wwb = ww.getBoundingClientRect(), web = we.getBoundingClientRect();
+                log('byline shows on a 390px phone', wwb.height > 0 && wwb.width > 0, Math.round(wwb.width) + 'x' + Math.round(wwb.height));
+                log('byline is one line', wwb.height <= 16, wwb.height.toFixed(1) + 'px tall');
+                log('byline is flush with the face on the right', Math.abs(wwb.right - wfb.right) <= 1,
+                  'byline ends at ' + Math.round(wwb.right) + ', face at ' + Math.round(wfb.right));
+                log('byline sits under the face', wwb.top >= wfb.bottom - 1, 'gap ' + Math.round(wwb.top - wfb.bottom) + 'px');
+                var eyeLine = parseFloat(wwin.getComputedStyle(we).lineHeight) || 20;
+                log('eyebrow stays on one line beside the mark', web.height < 2 * eyeLine, web.height.toFixed(1) + 'px tall, one line is ' + eyeLine.toFixed(1) + 'px');
+                log('mark does not touch the eyebrow on a 390px phone', wm.getBoundingClientRect().left - web.right >= 12,
+                  'gap ' + Math.round(wm.getBoundingClientRect().left - web.right) + 'px');
+              } else {
+                log('byline shows on a 390px phone', false, 'mark, face, byline or eyebrow missing');
+              }
+            } catch (e) {
+              out.push('ERROR 390px mark checks: ' + e.message);
+            }
+            wide.remove();
+            frame.remove();
+            done();
+          };
+          document.body.appendChild(wide);
+          return;
         } catch (e) {
           out.push('ERROR small-phone checks: ' + e.message);
         }
