@@ -214,6 +214,9 @@
                 log('eyebrow stays on one line beside the mark', web.height < 2 * eyeLine, web.height.toFixed(1) + 'px tall, one line is ' + eyeLine.toFixed(1) + 'px');
                 log('mark does not touch the eyebrow on a 390px phone', wm.getBoundingClientRect().left - web.right >= 12,
                   'gap ' + Math.round(wm.getBoundingClientRect().left - web.right) + 'px');
+                log('mark sits up in the corner, level with the eyebrow',
+                  Math.abs(wm.getBoundingClientRect().top - web.top) <= 4,
+                  'mark top ' + Math.round(wm.getBoundingClientRect().top) + ', eyebrow top ' + Math.round(web.top));
               } else {
                 log('byline shows on a 390px phone', false, 'mark, face, byline or eyebrow missing');
               }
