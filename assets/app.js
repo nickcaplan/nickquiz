@@ -197,6 +197,9 @@
   if (!svg || !brief || !mark) return;
   var line = svg.querySelector('.sf-arrow-line');
   var head = svg.querySelector('.sf-arrow-head');
+  /* The markup arrow lives on the maker's mark so the no-JS fallback can use
+     that box as its anchor. Move it beside the contact line before drawing. */
+  brief.appendChild(svg);
 
   function r1(n) { return Math.round(n * 10) / 10; }
 
@@ -218,7 +221,11 @@
     /* ?show hides the contact line; leave the arrow as the markup drew it. */
     if (!b.width || !m.width) return;
     var wr = wordmarkBox();
-    var left = b.right + 4;
+    var range = document.createRange();
+    range.selectNodeContents(brief.querySelector('.sf-mail'));
+    var lines = range.getClientRects();
+    var left = (lines.length ? lines[lines.length - 1].right : b.right) + 4;
+    svg.style.left = Math.round(left - b.left) + 'px';
     var tipX = wr.left + wr.width / 2;
     var tipY = wr.bottom + 6;
     /* The head sits one pixel in from the box's right edge, so the box runs a
@@ -233,8 +240,6 @@
     if (w < 12) {
       w = 12;
       svg.style.left = Math.round(tipX - (w - 1) - b.left) + 'px';
-    } else {
-      svg.style.left = '';
     }
     var tail = Math.max(2, w - MAX_ARROW_W);
     var ex = w - 1, ey = 2;
