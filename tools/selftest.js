@@ -244,6 +244,9 @@
                   main.querySelectorAll('summary, button, details').length === 0,
                   main.querySelectorAll('summary, button, details').length + ' interactive question elements');
                 log('questions-only view drops the answer sheet link', qdoc.querySelectorAll('.sheet').length === 0);
+                log('questions-only view has no next-round cards between the rounds',
+                  qdoc.querySelectorAll('.next').length === 0,
+                  qdoc.querySelectorAll('.next').length + ' next links');
                 var sf = qdoc.querySelector('.sf-brief');
                 log('questions-only view points at Nick instead of answers',
                   !!sf && /Contact Nick for the answers/i.test(sf.textContent) && !/Questions only/i.test(sf.textContent),
@@ -275,6 +278,8 @@
                     log('?show keeps the reveal buttons', sdoc.querySelectorAll('.reveal-round').length === 10,
                       sdoc.querySelectorAll('.reveal-round').length + ' buttons');
                     log('?show keeps the answer sheet link', sdoc.querySelectorAll('.sheet').length === 1);
+                    log('?show keeps the next-round cards', sdoc.querySelectorAll('.next').length === 8,
+                      sdoc.querySelectorAll('.next').length + ' next links');
                     var ssf = sdoc.querySelector('.standfirst');
                     log('?show keeps the tap-the-question line', !!ssf && /Tap a question/i.test(ssf.textContent), ssf ? ssf.textContent : 'missing');
                     var brief = sdoc.querySelector('.sf-brief');

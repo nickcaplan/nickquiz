@@ -69,6 +69,13 @@ lives in the data as `headline`, so a future year only changes the year. On a
 phone the title wraps to two lines beside the mark; on a laptop it is one (1
 January 2027).
 
+**No next-round cards on the questions page.** Each round ended with a card
+saying "Next: round 2, What will happen in 2027". On a page with no answers they
+are just another thing between the rounds, so the questions view removes them
+along with the reveal buttons and the sheet link. The ?show page keeps them,
+where they still walk you through the answers; Nick has been shown both and can
+say if they should go there too (1 January 2027).
+
 **The contact line is italic, and ends in his address.** "Questions only." came
 off the standfirst: the page is questions only and the tab title says so, so
 saying it again over the questions read as a warning rather than a welcome. What

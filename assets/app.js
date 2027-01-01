@@ -22,6 +22,9 @@
     });
     Array.prototype.slice.call(document.querySelectorAll('.reveal-round')).forEach(function (b) { b.remove(); });
     Array.prototype.slice.call(document.querySelectorAll('.sheet')).forEach(function (el) { el.remove(); });
+    /* The next-round cards are for working through the answers; on a page with
+       no answers they are just something else between the rounds. */
+    Array.prototype.slice.call(document.querySelectorAll('.next')).forEach(function (el) { el.remove(); });
     document.title = document.title + ' - questions only';
   }
 
