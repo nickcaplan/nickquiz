@@ -292,7 +292,7 @@
                     log('?show keeps the next-round cards', sdoc.querySelectorAll('.next').length === 8,
                       sdoc.querySelectorAll('.next').length + ' next links');
                     var ssf = sdoc.querySelector('.standfirst');
-                    log('?show keeps the tap-the-question line', !!ssf && /Tap a question/i.test(ssf.textContent), ssf ? ssf.textContent : 'missing');
+                    log('?show omits the full standfirst copy', !!ssf && !sdoc.querySelector('.sf-full') && !/Tap a question/i.test(ssf.textContent), ssf ? ssf.textContent : 'missing');
                     var brief = sdoc.querySelector('.sf-brief');
                     log('?show says nothing about contacting Nick',
                       !brief || sdoc.defaultView.getComputedStyle(brief).display === 'none',
