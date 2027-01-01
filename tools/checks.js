@@ -76,6 +76,18 @@ ok('every chip points at a section', (html.match(/class="chip"/g) || []).length 
 ok('noindex present', /<meta name="robots" content="noindex"/.test(html));
 ok('share card is absolute', /<meta property="og:image" content="https:\/\/[^"]+"/.test(html));
 ok('share card file exists', fs.existsSync(path.join(root, 'og.png')), 'og.png');
+// The card is drawn by hand in tools/og.html, so its counts are checked against the
+// data here: a content change that adds a round cannot leave a stale share card.
+const ogHtml = fs.readFileSync(path.join(root, 'tools', 'og.html'), 'utf8');
+const ogNumbers = ogHtml.match(/(\d+)\s+rounds\s+·\s+(\d+)\s+questions/i);
+const ogExtras = ogHtml.match(/(\d+)\s+tie-breakers\s+·\s+(\d+)\s+spares/i);
+ok('share card counts match the quiz',
+  !!ogNumbers && !!ogExtras &&
+  Number(ogNumbers[1]) === Q.rounds.length && Number(ogNumbers[2]) === questions &&
+  Number(ogExtras[1]) === Q.tiebreaks.length && Number(ogExtras[2]) === Q.spares.length,
+  ogNumbers && ogExtras
+    ? ogNumbers[0] + ' / ' + ogExtras[0] + ' vs ' + Q.rounds.length + ' rounds, ' + questions + ' questions, ' + Q.tiebreaks.length + ' tie-breakers, ' + Q.spares.length + ' spares'
+    : 'counts not found in tools/og.html');
 
 const icons = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'];
 ok('icons exist and are referenced', icons.every((f) => fs.existsSync(path.join(root, f)) && html.includes(f)), icons.join(', '));
