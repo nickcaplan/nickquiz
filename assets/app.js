@@ -184,13 +184,12 @@
   }
 })();
 
-/* The arrow that points up from the contact line towards the maker's mark is
-   drawn to the real gap between them, in both directions, and its head stops
-   just outside the mark's own ink: the byline's letters, or the face where the
-   byline is hidden. Past MAX_ARROW_W the run is capped, so on a wide page it
-   stays a short hand-drawn gesture after the sentence, pointing towards the mark
-   instead of travelling the width of the page to it. Without JavaScript the
-   markup's own short arrow shows instead. */
+/* The arrow points straight up at the maker's mark: its head finishes 6px
+   below the wordmark, centred under it, and its tail starts at the end of the
+   contact line. On a wide page the tail is trimmed to the last 96px so it stays
+   a short hand-drawn gesture rather than a line across the page. Below 340px
+   the wordmark is hidden, so it points up at the face instead. Without
+   JavaScript the markup's own short arrow shows instead. */
 (function () {
   var svg = document.querySelector('.sf-arrow');
   var brief = document.querySelector('.sf-brief');
@@ -201,65 +200,44 @@
 
   function r1(n) { return Math.round(n * 10) / 10; }
 
-  /* The longest run the arrow may take. Past this the gap to the mark is a
-     gesture, not a connector: it points that way and stops short. */
+  /* The longest tail the arrow may have behind its head. Past this the gap to
+     the mark is a gesture, not a connector. */
   var MAX_ARROW_W = 96;
 
-  /* The mark's real ink: the byline's own glyph boxes, or the face when the
-     byline is hidden on the narrowest phones. The arrow has to stop short of
-     this, not just short of the mark's layout box. */
-  function inkBox() {
+  /* The wordmark's box, or the whole mark where the byline is hidden below
+     340px. The arrow's head is centred under it. */
+  function wordmarkBox() {
     var who = mark.querySelector('.quiz-mark-who');
-    var face = mark.querySelector('img');
-    var rects = [], i;
-    if (who && who.getClientRects().length) {
-      var range = document.createRange();
-      range.selectNodeContents(who);
-      var list = range.getClientRects();
-      for (i = 0; i < list.length; i++) {
-        if (list[i].width > 1 && list[i].height > 1) rects.push(list[i]);
-      }
-    }
-    if (!rects.length && face) rects.push(face.getBoundingClientRect());
-    if (!rects.length) return null;
-    var box = { left: rects[0].left, right: rects[0].right, top: rects[0].top, bottom: rects[0].bottom };
-    for (i = 1; i < rects.length; i++) {
-      box.left = Math.min(box.left, rects[i].left);
-      box.right = Math.max(box.right, rects[i].right);
-      box.top = Math.min(box.top, rects[i].top);
-      box.bottom = Math.max(box.bottom, rects[i].bottom);
-    }
-    return box;
+    if (who && who.getClientRects().length) return who.getBoundingClientRect();
+    return mark.getBoundingClientRect();
   }
 
   function draw() {
     var b = brief.getBoundingClientRect();
     var m = mark.getBoundingClientRect();
-    var ink = inkBox();
     /* ?show hides the contact line; leave the arrow as the markup drew it. */
     if (!b.width || !m.width) return;
-    var start = b.right + 4;
-    /* Stop just outside the ink. Where the contact line already runs under the
-       mark there is no room to the left of it, so the tip comes up underneath
-       instead of crossing the letters. */
-    var tipX, tipY;
-    var besideX = (ink ? ink.left : m.left) - 8;
-    if (besideX >= start + 10) {
-      tipX = besideX;
-      tipY = Math.round(ink.top + (ink.bottom - ink.top) * 0.55);
-    } else {
-      tipX = Math.round(Math.max(start + 14, ink ? ink.left : m.left));
-      tipY = Math.round((ink ? ink.bottom : m.bottom) + 5);
-    }
-    var w = Math.round(Math.min(MAX_ARROW_W, Math.min(460, Math.max(44, tipX - start + 14))));
-    var h = Math.round(Math.min(240, Math.max(40, b.bottom - tipY + 2)));
-    var ex = w - 14, ey = 2;
+    var wr = wordmarkBox();
+    var left = b.right + 4;
+    var tipX = wr.left + wr.width / 2;
+    var tipY = wr.bottom + 6;
+    /* The head sits one pixel in from the box's right edge, so the box runs a
+       pixel wider than the gap, which puts the head on the wordmark's centre. */
+    var w = Math.round(tipX - left) + 1;
+    var h = Math.round(b.bottom - tipY);
+    /* No room to point at it from here: leave the markup's own arrow. */
+    if (w < 6 || h < 8) return;
+    var tail = Math.max(2, w - MAX_ARROW_W);
+    var ex = w - 1, ey = 2;
+    var c1x = tail + 0.32 * (w - tail), c2x = ex, c2y = Math.round(h * 0.55);
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
     svg.style.width = w + 'px';
     svg.style.height = h + 'px';
-    var c1x = Math.round(w * 0.42), c1y = h - 8;
-    var c2x = Math.round(w * 0.72), c2y = Math.round(h * 0.5);
-    line.setAttribute('d', 'M2 ' + (h - 4) + ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + ex + ' ' + ey);
+    line.setAttribute('d',
+      'M' + r1(tail) + ' ' + (h - 2) +
+      ' C ' + r1(c1x) + ' ' + (h - 2) +
+      ', ' + c2x + ' ' + c2y +
+      ', ' + ex + ' ' + ey);
     var dx = ex - c2x, dy = ey - c2y;
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
     var ux = dx / len, uy = dy / len;

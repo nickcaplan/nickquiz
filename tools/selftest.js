@@ -328,38 +328,38 @@
                           var vb = svg.viewBox.baseVal;
                           var tipX = sr.left + pt.x * (sr.width / vb.width);
                           var tipY = sr.top + pt.y * (sr.height / vb.height);
-                          /* The mark's real ink: the byline's own glyph boxes, or
-                             the face where the byline is hidden below 340px. */
+                          /* The wordmark's box, or the whole mark where the
+                             byline is hidden below 340px. */
+                          var wm = d.querySelector('.quiz-mark-who');
+                          var wr = (wm && wm.getClientRects().length)
+                            ? wm.getBoundingClientRect()
+                            : d.querySelector('.quiz-mark').getBoundingClientRect();
+                          var centre = wr.left + wr.width / 2;
+                          /* The ink the head must not touch: the byline's own
+                             glyph boxes, or the face. */
                           var ink = [];
-                          var who = d.querySelector('.quiz-mark-who');
-                          if (who && who.getClientRects().length) {
+                          if (wm && wm.getClientRects().length) {
                             var rg = d.createRange();
-                            rg.selectNodeContents(who);
+                            rg.selectNodeContents(wm);
                             var lr = rg.getClientRects();
                             for (var k = 0; k < lr.length; k++) {
                               if (lr[k].width > 1 && lr[k].height > 1) ink.push(lr[k]);
                             }
                           }
                           if (!ink.length) ink.push(d.querySelector('.quiz-mark img').getBoundingClientRect());
-                          var overlap = false, inkLeft = Infinity, inkRight = -Infinity, inkBottom = -Infinity;
+                          var overlap = false;
                           for (var j = 0; j < ink.length; j++) {
                             var ir = ink[j];
-                            inkLeft = Math.min(inkLeft, ir.left);
-                            inkRight = Math.max(inkRight, ir.right);
-                            inkBottom = Math.max(inkBottom, ir.bottom);
                             if (tipX > ir.left && tipX < ir.right && tipY > ir.top && tipY < ir.bottom) overlap = true;
                           }
-                          /* How far the tip stands off the ink: sideways when it
-                             comes in beside the letters, downwards when the line
-                             leaves no room and it has to come up underneath. */
-                          var reach = tipX < inkLeft ? inkLeft - tipX : (tipX <= inkRight ? tipY - inkBottom : -1);
-                          var capped = sr.width >= 96;
-                          var tipAt = 'tip at ' + Math.round(tipX) + ',' + Math.round(tipY) + 'px, ink x ' +
-                            Math.round(inkLeft) + '-' + Math.round(inkRight) + ' to y ' + Math.round(inkBottom) +
-                            ', stand-off ' + Math.round(reach) + 'px, arrow ' + Math.round(sr.width) + 'x' + Math.round(sr.height);
-                          log('the arrow stops clear of the mark at ' + w + 'px', !overlap && sr.width >= 44, tipAt);
-                          log(capped ? 'the capped arrow stops short at ' + w + 'px' : 'the arrow reaches the mark at ' + w + 'px',
-                            capped ? reach >= 20 : (reach >= 4 && reach <= 14), tipAt);
+                          var offCentre = Math.abs(tipX - centre);
+                          var below = tipY - wr.bottom;
+                          log('the arrow points up at the mark at ' + w + 'px',
+                            offCentre <= 1 && below >= 5 && below <= 9 && !overlap,
+                            'tip at ' + Math.round(tipX) + ',' + Math.round(tipY) + 'px, wordmark centre ' +
+                            Math.round(centre) + ' bottom ' + Math.round(wr.bottom) + ', off centre ' +
+                            Math.round(offCentre * 10) / 10 + 'px, ' + Math.round(below * 10) / 10 + 'px below, overlap ' + overlap +
+                            ', arrow ' + Math.round(sr.width) + 'x' + Math.round(sr.height));
                         } catch (e) {
                           out.push('ERROR arrow at ' + w + ': ' + e.message);
                         }

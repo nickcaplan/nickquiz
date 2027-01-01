@@ -137,11 +137,11 @@ html[data-view="questions"] .sf-full { display: none; }
 html:not([data-view="questions"]) .sf-brief { display: none; }
 .sf-brief { font-style: italic; position: relative; display: inline-block; }
 /* The whole line is the mailto, so there is nothing to copy out. The address is
-   not printed: a hand-drawn arrow curves up towards the maker's mark, which is
-   where Nick is. app.js sizes that arrow to the real gap between the line and
-   the mark and stops its head just outside the mark's ink, capping the run at
-   96px so a wide page gets a short gesture rather than a long connector; this
-   width is the fallback for a reader without JavaScript. */
+   not printed: a hand-drawn arrow curves up to point straight at the maker's
+   mark, which is where Nick is. app.js draws it from the end of this line to
+   6px under the wordmark, trimming the tail to 96px so a wide page gets a short
+   gesture rather than a line across the page; this box is the fallback for a
+   reader without JavaScript. */
 .sf-mail {
   color: var(--accent-soft);
   text-decoration: none;
