@@ -183,3 +183,56 @@
     onScroll();
   }
 })();
+
+/* The arrow that points from the contact line up to the maker's mark is drawn to
+   the real gap between them, so its head always lands beside the mark: on a
+   narrow phone, on a wide desktop, and at every width in between. Without
+   JavaScript the markup's own short arrow shows instead. */
+(function () {
+  var svg = document.querySelector('.sf-arrow');
+  var brief = document.querySelector('.sf-brief');
+  var mark = document.querySelector('.quiz-mark');
+  if (!svg || !brief || !mark) return;
+  var line = svg.querySelector('.sf-arrow-line');
+  var head = svg.querySelector('.sf-arrow-head');
+  var H = 44;
+
+  function r1(n) { return Math.round(n * 10) / 10; }
+
+  function draw() {
+    var b = brief.getBoundingClientRect();
+    var m = mark.getBoundingClientRect();
+    /* ?show hides the contact line; leave the arrow as the markup drew it. */
+    if (!b.width || !m.width) return;
+    var start = b.right + 4;
+    var tip = Math.max(m.left + 8, start + 30);
+    var w = Math.round(Math.min(460, Math.max(44, tip - start + 14)));
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + H);
+    svg.style.width = w + 'px';
+    svg.style.height = H + 'px';
+    var ex = w - 14, ey = 8;
+    var c1 = Math.round(w * 0.42), c2 = Math.round(w * 0.72);
+    line.setAttribute('d', 'M2 41 C ' + c1 + ' 38, ' + c2 + ' 26, ' + ex + ' ' + ey);
+    var dx = ex - c2, dy = ey - 26;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / len, uy = dy / len;
+    var px = -uy, py = ux;
+    var arm = 11, half = 6;
+    head.setAttribute('d',
+      'M' + r1(ex - ux * arm + px * half) + ' ' + r1(ey - uy * arm + py * half) +
+      ' L ' + ex + ' ' + ey +
+      ' L ' + r1(ex - ux * arm - px * half) + ' ' + r1(ey - uy * arm - py * half));
+  }
+
+  var queued = false;
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    window.setTimeout(function () { queued = false; draw(); }, 0);
+  }
+
+  draw();
+  window.addEventListener('resize', schedule);
+  window.addEventListener('orientationchange', schedule);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(schedule);
+})();

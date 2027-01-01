@@ -135,26 +135,29 @@ a { color: var(--accent-soft); }
    italic, ending in his address, which is a mailto the reader can tap. */
 html[data-view="questions"] .sf-full { display: none; }
 html:not([data-view="questions"]) .sf-brief { display: none; }
-.sf-brief { font-style: italic; }
+.sf-brief { font-style: italic; position: relative; display: inline-block; }
 /* The whole line is the mailto, so there is nothing to copy out. The address is
    not printed: a hand-drawn arrow curves up towards the maker's mark, which is
-   where Nick is. */
+   where Nick is. app.js sizes that arrow to the real gap between the line and
+   the mark, so its head lands beside the mark at any width; this width is the
+   fallback for a reader without JavaScript. */
 .sf-mail {
   color: var(--accent-soft);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   min-height: 44px;
   padding-right: 2px;
 }
 .sf-mail:hover { color: var(--ink); }
 .sf-arrow {
+  position: absolute;
+  left: calc(100% + 4px);
+  bottom: 0;
   width: 52px;
   height: 44px;
-  flex: none;
   overflow: visible;
-  margin-top: -10px;
+  color: var(--accent-soft);
 }
 .sf-arrow path {
   fill: none;
@@ -163,31 +166,15 @@ html:not([data-view="questions"]) .sf-brief { display: none; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* It draws itself once, like a pen: the line, then the head. */
-.sf-arrow-line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: sf-draw 700ms ease-out 250ms forwards; }
-.sf-arrow-head { stroke-dasharray: 100; stroke-dashoffset: 100; animation: sf-draw 320ms ease-out 900ms forwards; }
-@keyframes sf-draw { to { stroke-dashoffset: 0; } }
+/* It draws itself once, like a pen: the line, then the head. Both paths carry
+   pathLength="100", so one pair of dash values animates an arrow of any size. */
+.sf-arrow-line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: sf-draw 700ms ease-out 250ms both; }
+.sf-arrow-head { stroke-dasharray: 100; stroke-dashoffset: 100; animation: sf-draw 320ms ease-out 900ms both; }
+/* The dash pattern leaves a round cap at the tip before the line starts, so the
+   stroke is invisible until its own turn comes. */
+@keyframes sf-draw { from { stroke-dashoffset: 100; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .sf-arrow-line, .sf-arrow-head { animation: none; stroke-dashoffset: 0; }
-}
-/* From tablet up the mark sits far to the right of the line, so a short arrow
-   would only gesture at it. This one is long enough to reach the mark, and it
-   hangs outside the line's box so the line stays where the phone version has
-   it. Below 720px it is not shown at all. */
-.sf-arrow--wide { display: none; }
-@media (min-width: 720px) {
-  .sf-brief { position: relative; display: inline-block; }
-  .sf-arrow { display: none; }
-  .sf-arrow--wide {
-    display: block;
-    position: absolute;
-    left: calc(100% + 4px);
-    bottom: -0.15em;
-    width: clamp(170px, calc(100vw - 440px), 330px);
-    height: auto;
-    margin-top: 0;
-    color: var(--accent-soft);
-  }
 }
 
 /* ---------- round chips ---------- */

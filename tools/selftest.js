@@ -266,26 +266,6 @@
                   !!arrow && !!arrow.querySelector('.sf-arrow-line') && !!arrow.querySelector('.sf-arrow-head') && arrow.getBoundingClientRect().width >= 40,
                   arrow ? Math.round(arrow.getBoundingClientRect().width) + 'x' + Math.round(arrow.getBoundingClientRect().height) : 'no arrow');
                 log('the arrow is hidden from screen readers', !!arrow && arrow.getAttribute('aria-hidden') === 'true');
-                if (window.innerWidth >= 720) {
-                  /* ?show hides the contact line, so flip this page into the questions
-                     view for the measurement and put it back afterwards. */
-                  var htmlEl = document.documentElement;
-                  var hadView = htmlEl.getAttribute('data-view');
-                  htmlEl.setAttribute('data-view', 'questions');
-                  var wideArrow = document.querySelector('.sf-arrow--wide');
-                  var phoneArrow = document.querySelector('.sf-arrow:not(.sf-arrow--wide)');
-                  var markEl = document.querySelector('.quiz-mark');
-                  var wb = wideArrow ? wideArrow.getBoundingClientRect() : { width: 0, right: 0 };
-                  var mb = markEl ? markEl.getBoundingClientRect() : { left: 0 };
-                  var phoneShown = !!phoneArrow && getComputedStyle(phoneArrow).display !== 'none';
-                  if (hadView === null) htmlEl.removeAttribute('data-view');
-                  log('the desktop arrow reaches the maker mark',
-                    !!wideArrow && getComputedStyle(wideArrow).display !== 'none' && wb.width > 250 &&
-                      (mb.left - wb.right) < 60 && (mb.left - wb.right) > -30,
-                    Math.round(wb.width) + 'px wide, head ' + Math.round(mb.left - wb.right) + 'px from the mark');
-                  log('the short phone arrow is put away on desktop', !phoneShown,
-                    phoneArrow ? 'phone arrow display ' + getComputedStyle(phoneArrow).display : 'no phone arrow');
-                }
                 log('the contact line is italic',
                   !!sf && getComputedStyle(sf).fontStyle === 'italic',
                   sf ? getComputedStyle(sf).fontStyle : 'missing');
@@ -321,10 +301,47 @@
                     out.push('ERROR ?show checks: ' + e.message);
                   }
                   shown.remove();
-                  qonly.remove();
-                  wide.remove();
-                  frame.remove();
-                  done();
+                  /* The arrow has to reach the mark at every width, not just the
+                     one it was tuned at, so measure the drawn tip at each. */
+                  var widths = [320, 360, 390, 412, 700, 720, 768, 1280];
+                  var wi = 0;
+                  function finish() {
+                    qonly.remove();
+                    wide.remove();
+                    frame.remove();
+                    done();
+                  }
+                  function sweep() {
+                    if (wi >= widths.length) { finish(); return; }
+                    var w = widths[wi++];
+                    var fr = document.createElement('iframe');
+                    fr.style.cssText = 'position:fixed;left:-9999px;top:0;width:' + w + 'px;height:900px;border:0';
+                    fr.src = 'index.html';
+                    fr.onload = function () {
+                      setTimeout(function () {
+                        try {
+                          var d = fr.contentDocument;
+                          var svg = d.querySelector('.sf-arrow');
+                          var line = svg.querySelector('.sf-arrow-line');
+                          var pt = line.getPointAtLength(line.getTotalLength());
+                          var sr = svg.getBoundingClientRect();
+                          var vb = svg.viewBox.baseVal;
+                          var tipX = sr.left + pt.x * (sr.width / vb.width);
+                          var m = d.querySelector('.quiz-mark').getBoundingClientRect();
+                          var b = d.querySelector('.sf-brief').getBoundingClientRect();
+                          log('the arrow reaches the mark at ' + w + 'px',
+                            sr.width >= 44 && tipX > b.right && tipX >= m.left - 20 && tipX <= m.right,
+                            'tip at ' + Math.round(tipX) + 'px, mark ' + Math.round(m.left) + '-' + Math.round(m.right) + 'px, arrow ' + Math.round(sr.width) + 'px wide');
+                        } catch (e) {
+                          out.push('ERROR arrow at ' + w + ': ' + e.message);
+                        }
+                        fr.remove();
+                        sweep();
+                      }, 80);
+                    };
+                    document.body.appendChild(fr);
+                  }
+                  sweep();
                 };
                 document.body.appendChild(shown);
                 return;
