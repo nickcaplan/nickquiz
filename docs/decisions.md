@@ -48,19 +48,26 @@ address, so a change of address cannot leave it wrong (1 January 2027).
 
 **The masthead carries the maker, not the quiz.** The brass Q said nothing the
 eyebrow beside it did not already say, so it read as decoration. The mark is now
-Nick's photo in a thin brass ring with "Made by Nick" beside it, linking to
+Nick's photo in a thin brass ring with "Made by Nick" under it, linking to
 websitesbynick.co.uk exactly as the footer credit does, so the top right of the
-page is his work rather than a letter. It keeps the Q's size and place: the face
-is 56px in the same corner, with the name set under it in the eyebrow's own
-letterspaced caps, a step smaller, centred on the face rather than flush with
-its right edge, so the pair reads as a signature rather than a badge. The
-masthead is a two-column grid: the eyebrow and the title run down the left, the
-mark sits in the right column centred on the title's line, so the title and the
-mark share a row instead of the mark floating above the title. The name carries
-a small outbound arrow, because the mark leaves the page for Nick's site and a
-photograph on its own does not say so. Under 340px the name would crowd the
-eyebrow, so the face carries the mark alone and the link keeps its label. The Q stays as the favicon, the home-screen icon and the share card,
-where it is the quiz's own identity rather than the maker's (1 January 2027).
+page is his work rather than a letter. The face is 56px in the same corner the Q
+sat in, with the name in the eyebrow's letterspaced caps, a step smaller, centred
+on the face, so the pair reads as a signature rather than a badge. The mark sits
+up in that corner, level with the first line of the title rather than centred on
+the title's line: Nick wanted the face higher, more like it is in the corner. The
+name carries a small outbound arrow, because the mark leaves the page for Nick's
+site and a photograph on its own does not say so. Under 340px the name would
+crowd the title, so the face carries the mark alone and the link keeps its label.
+The Q stays as the favicon, the home-screen icon and the share card, where it is
+the quiz's own identity rather than the maker's (1 January 2027).
+
+**One title, not an eyebrow and a heading.** "NEW YEAR'S EVE 2026" over "The
+quiz" said the same thing twice and read as two titles that did not belong
+together, so the masthead carries a single h1: "New Year's Eve Quiz 2026", with
+the year closing it in the brass the eyebrow was set in. The quiz's own name
+lives in the data as `headline`, so a future year only changes the year. On a
+phone the title wraps to two lines beside the mark; on a laptop it is one (1
+January 2027).
 
 **The counts line is gone.** "40 questions · 3 tie-breakers · 7 spares" sat
 under the standfirst as a second line of small print. It was decoration dressed

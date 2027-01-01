@@ -52,34 +52,22 @@ a { color: var(--accent-soft); }
   max-width: var(--measure);
   margin: 0 auto;
   padding: 20px var(--pad) 10px;
-  /* Two columns: the eyebrow, then the title with the maker's mark on its line,
-     so the titles and the mark share one grid instead of the mark floating off
-     the top of the eyebrow. */
+  /* One title and the maker's mark: the title down the left, the mark up in the
+     top-right corner beside it, level with the first line of the title. */
   display: grid;
   grid-template-columns: 1fr auto;
   column-gap: 16px;
 }
-.masthead > .mast-top { display: contents; }
-.masthead > .mast-top .eyebrow { grid-column: 1; grid-row: 1; padding-top: 0; }
-.masthead > h1 { grid-column: 1; grid-row: 2; align-self: center; }
+.masthead > .title { grid-column: 1; grid-row: 1; align-self: start; }
 .masthead > .standfirst { grid-column: 1 / -1; }
-.eyebrow {
-  margin: 0 0 2px;
-  font-size: 0.8rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent-soft);
-  font-weight: 600;
-}
+/* The year closes the title in the brass the old eyebrow was set in. */
+.title-year { color: var(--accent-soft); }
 /* The maker's mark, top right: Nick's face and his name, linking to his site the
    way the footer credit does. It sits where the old brass Q sat, so the masthead
    is unchanged apart from the mark itself. */
-.mast-top {
-  display: contents;
-}
 .quiz-mark {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   align-self: start;
   justify-self: end;
   display: flex;

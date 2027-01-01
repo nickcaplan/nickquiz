@@ -106,7 +106,7 @@ const map = {
   '{{slug}}': slug,
   '{{base}}': base,
   '{{site}}': Q.site || '',
-  '{{eyebrow}}': esc(Q.eyebrow || Q.title + ' ' + Q.year)
+  '{{headline}}': esc(Q.headline || Q.eyebrow || Q.title)
 };
 for (const [k, v] of Object.entries(map)) html = html.split(k).join(v);
 const outPath = path.join(root, outFile);

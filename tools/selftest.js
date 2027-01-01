@@ -169,16 +169,16 @@
           log('reveal button keeps its width when the label swaps', Math.abs(wideOpen - wideShut) < 0.5,
             wideOpen.toFixed(2) + 'px vs ' + wideShut.toFixed(2) + 'px');
           /* The maker's mark sits top right: his face at 56px, and it must not
-             crowd the eyebrow at the narrowest width or push the page sideways. */
+             crowd the title at the narrowest width or push the page sideways. */
           var mark = fdoc.querySelector('.quiz-mark');
           var face = mark && mark.querySelector('img');
-          var eye = fdoc.querySelector('.mast-top .eyebrow');
+          var eye = fdoc.querySelector('.masthead h1.title');
           if (mark && face && eye) {
             var mb = mark.getBoundingClientRect(), fb = face.getBoundingClientRect(), eb = eye.getBoundingClientRect();
             log('maker mark sits top right on a 320px phone',
               Math.round(mb.right) <= fwin.innerWidth && mb.left >= eb.right && Math.round(fb.width) === 56 && eb.top < mb.bottom,
               'mark ' + Math.round(mb.left) + '-' + Math.round(mb.right) + ' of ' + fwin.innerWidth +
-              ', eyebrow ends at ' + Math.round(eb.right) + ', face ' + Math.round(fb.width) + 'px');
+              ', title ends at ' + Math.round(eb.right) + ', face ' + Math.round(fb.width) + 'px');
             log('maker mark does not make the page scroll sideways',
               fdoc.documentElement.scrollWidth <= fwin.innerWidth,
               fdoc.documentElement.scrollWidth + 'px wide in a ' + fwin.innerWidth + 'px window');
@@ -189,11 +189,10 @@
               Math.round(mb.height) >= 44,
               Math.round(mb.height) + 'px tall');
           } else {
-            log('maker mark sits top right on a 320px phone', false, 'mark, face or eyebrow missing');
+            log('maker mark sits top right on a 320px phone', false, 'mark, face or title missing');
           }
-          /* Where the name fits, it must sit under the face, on one line, and
-             flush with the face's right edge; and the eyebrow must stay on one
-             line beside it. */
+          /* Where the name fits, it must sit centred under the face; and the
+             title must sit beside the mark without running into it. */
           var wide = document.createElement('iframe');
           wide.style.cssText = 'position:fixed;left:-9999px;top:0;width:390px;height:844px;border:0';
           wide.src = 'index.html?show';
@@ -201,7 +200,7 @@
             try {
               var wdoc = wide.contentDocument, wwin = wide.contentWindow;
               var wm = wdoc.querySelector('.quiz-mark'), wf = wm && wm.querySelector('img');
-              var ww = wdoc.querySelector('.quiz-mark-who'), we = wdoc.querySelector('.mast-top .eyebrow');
+              var ww = wdoc.querySelector('.quiz-mark-who'), we = wdoc.querySelector('.masthead h1.title');
               if (wm && wf && ww && we) {
                 var wfb = wf.getBoundingClientRect(), wwb = ww.getBoundingClientRect(), web = we.getBoundingClientRect();
                 log('byline shows on a 390px phone', wwb.height > 0 && wwb.width > 0, Math.round(wwb.width) + 'x' + Math.round(wwb.height));
@@ -209,15 +208,16 @@
                 log('byline is centred on the face', Math.abs((wwb.left + wwb.right) / 2 - (wfb.left + wfb.right) / 2) <= 1,
                   'byline centre ' + Math.round((wwb.left + wwb.right) / 2) + ', face centre ' + Math.round((wfb.left + wfb.right) / 2));
                 log('byline sits under the face', wwb.top >= wfb.bottom - 1, 'gap ' + Math.round(wwb.top - wfb.bottom) + 'px');
-                var eyeLine = parseFloat(wwin.getComputedStyle(we).lineHeight) || 20;
-                log('eyebrow stays on one line beside the mark', web.height < 2 * eyeLine, web.height.toFixed(1) + 'px tall, one line is ' + eyeLine.toFixed(1) + 'px');
-                log('mark does not touch the eyebrow on a 390px phone', wm.getBoundingClientRect().left - web.right >= 12,
+                var titleLine = parseFloat(wwin.getComputedStyle(we).lineHeight) || 30;
+                log('title takes at most two lines beside the mark', web.height <= 2 * titleLine + 4,
+                  web.height.toFixed(1) + 'px tall, two lines is ' + (2 * titleLine).toFixed(1) + 'px');
+                log('mark does not touch the title on a 390px phone', wm.getBoundingClientRect().left - web.right >= 12,
                   'gap ' + Math.round(wm.getBoundingClientRect().left - web.right) + 'px');
-                log('mark sits up in the corner, level with the eyebrow',
-                  Math.abs(wm.getBoundingClientRect().top - web.top) <= 4,
-                  'mark top ' + Math.round(wm.getBoundingClientRect().top) + ', eyebrow top ' + Math.round(web.top));
+                log('mark sits up in the corner, level with the title',
+                  Math.abs(wm.getBoundingClientRect().top - web.top) <= 6,
+                  'mark top ' + Math.round(wm.getBoundingClientRect().top) + ', title top ' + Math.round(web.top));
               } else {
-                log('byline shows on a 390px phone', false, 'mark, face, byline or eyebrow missing');
+                log('byline shows on a 390px phone', false, 'mark, face, byline or title missing');
               }
             } catch (e) {
               out.push('ERROR 390px mark checks: ' + e.message);
