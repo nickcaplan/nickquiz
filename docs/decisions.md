@@ -45,3 +45,14 @@ icon, the home-screen icon and the preview are one thing. The share card uses th
 full 1200x630 width: the words on the left, the mark large on the right. It is
 built to survive the 1.6:1 crop WhatsApp makes of it, and it carries no typed
 address, so a change of address cannot leave it wrong (1 January 2027).
+
+**The masthead carries the maker, not the quiz.** The brass Q said nothing the
+eyebrow beside it did not already say, so it read as decoration. The mark is now
+Nick's photo in a thin brass ring with "Made by Nick" beside it, linking to
+websitesbynick.co.uk exactly as the footer credit does, so the top right of the
+page is his work rather than a letter. It keeps the Q's size and place: the face
+is 56px in the same corner, and the name is set in the masthead's own letterspaced
+caps at 10px so it sits quiet. On the narrowest phones the name would crowd the
+eyebrow, so below 360px the face carries the mark alone and the link keeps its
+label. The Q stays as the favicon, the home-screen icon and the share card, where
+it is the quiz's own identity rather than the maker's (1 January 2027).

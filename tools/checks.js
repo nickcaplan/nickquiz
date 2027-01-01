@@ -91,7 +91,8 @@ ok('share card counts match the quiz',
 
 const icons = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'];
 ok('icons exist and are referenced', icons.every((f) => fs.existsSync(path.join(root, f)) && html.includes(f)), icons.join(', '));
-ok('quiz mark sits in the masthead', /<div class="mast-top">[\s\S]{0,400}class="quiz-mark"[^>]*favicon\.svg/.test(html), 'masthead mark uses the favicon');
+ok('maker mark sits in the masthead', /<div class="mast-top">[\s\S]{0,600}class="quiz-mark"[\s\S]{0,400}nick-128\.jpg/.test(html), "masthead mark is Nick's photo");
+ok('maker mark names Nick and links to his site', /class="quiz-mark"[\s\S]{0,400}Made by<b>Nick<\/b>[\s\S]{0,200}href="https:\/\/websitesbynick\.co\.uk"/.test(html) || /class="quiz-mark" href="https:\/\/websitesbynick\.co\.uk"[\s\S]{0,400}Made by<b>Nick<\/b>/.test(html), 'mark links to websitesbynick.co.uk and says Made by Nick');
 
 // Nothing is fetched from another origin: no external scripts, styles, images or fonts.
 const assetRefs = (html.match(/(?:src|href)="([^"]+)"/g) || []).map((s) => s.replace(/^(?:src|href)="/, '').replace(/"$/, ''));

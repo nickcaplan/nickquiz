@@ -169,17 +169,28 @@
           var wideShut = btn.getBoundingClientRect().width;
           log('reveal button keeps its width when the label swaps', Math.abs(wideOpen - wideShut) < 0.5,
             wideOpen.toFixed(2) + 'px vs ' + wideShut.toFixed(2) + 'px');
-          /* The mark sits top right and must not crowd the eyebrow at the narrowest width. */
+          /* The maker's mark sits top right: his face at 56px, and it must not
+             crowd the eyebrow at the narrowest width or push the page sideways. */
           var mark = fdoc.querySelector('.quiz-mark');
+          var face = mark && mark.querySelector('img');
           var eye = fdoc.querySelector('.mast-top .eyebrow');
-          if (mark && eye) {
-            var mb = mark.getBoundingClientRect(), eb = eye.getBoundingClientRect();
-            log('quiz mark sits top right on a 320px phone',
-              Math.round(mb.right) <= fwin.innerWidth && mb.left >= eb.right && Math.round(mb.width) === 56 && eb.top < mb.bottom,
+          if (mark && face && eye) {
+            var mb = mark.getBoundingClientRect(), fb = face.getBoundingClientRect(), eb = eye.getBoundingClientRect();
+            log('maker mark sits top right on a 320px phone',
+              Math.round(mb.right) <= fwin.innerWidth && mb.left >= eb.right && Math.round(fb.width) === 56 && eb.top < mb.bottom,
               'mark ' + Math.round(mb.left) + '-' + Math.round(mb.right) + ' of ' + fwin.innerWidth +
-              ', eyebrow ends at ' + Math.round(eb.right) + ', mark ' + Math.round(mb.width) + 'px');
+              ', eyebrow ends at ' + Math.round(eb.right) + ', face ' + Math.round(fb.width) + 'px');
+            log('maker mark does not make the page scroll sideways',
+              fdoc.documentElement.scrollWidth <= fwin.innerWidth,
+              fdoc.documentElement.scrollWidth + 'px wide in a ' + fwin.innerWidth + 'px window');
+            log('maker mark is one link to Nick\'s site',
+              mark.tagName === 'A' && mark.getAttribute('href') === 'https://websitesbynick.co.uk' && !!mark.getAttribute('aria-label'),
+              mark.tagName + ' to ' + mark.getAttribute('href'));
+            log('maker mark keeps a 44px tap target',
+              Math.round(mb.height) >= 44,
+              Math.round(mb.height) + 'px tall');
           } else {
-            log('quiz mark sits top right on a 320px phone', false, 'mark or eyebrow missing');
+            log('maker mark sits top right on a 320px phone', false, 'mark, face or eyebrow missing');
           }
         } catch (e) {
           out.push('ERROR small-phone checks: ' + e.message);
