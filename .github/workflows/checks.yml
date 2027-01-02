@@ -26,10 +26,11 @@ jobs:
 
       # The page is generated from quizzes/<slug>.js. If the committed page does not
       # match its data, someone edited the output by hand or forgot to rebuild.
-      - name: Rebuild from the quiz data and confirm the committed page matches
+      # answers.html is built from the same data, so it is checked the same way.
+      - name: Rebuild from the quiz data and confirm the committed pages match
         run: |
           node build.js
-          git diff --exit-code -- index.html
+          git diff --exit-code -- index.html answers.html
 
       - name: Content and markup checks
         run: node tools/checks.js
@@ -41,3 +42,7 @@ jobs:
       # overflow, footer links and tap targets.
       - name: Behaviour checks in headless Chrome
         run: sh tools/selftest.sh
+
+      # The player's side: answer, mark, keep score, and the round that waits.
+      - name: Play checks in headless Chrome
+        run: sh tools/playtest.sh
