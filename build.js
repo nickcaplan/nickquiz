@@ -117,14 +117,21 @@ console.log('built', outFile, html.length, 'bytes;', Q.rounds.length, 'rounds,',
    read the rules, so it is unlisted and noindex, and it is built from the same
    data file, so it cannot drift from the quiz. */
 const checkRows = Q.rounds.map((r) => r.questions.map((q) => {
-  let rule;
-  if (q.kind === 'number') rule = 'A number within ' + (q.percent ? q.percent + '%' : (q.tolerance || 0)) + ' of ' + q.number + '.';
-  else if (q.all) rule = 'Must mention: ' + q.all.map((g) => g.join(' or ')).join('; ') + '.';
-  else rule = 'Counts: ' + (q.accept || []).map((a) => '<code>' + esc(a) + '</code>').join(', ') + (q.keyword ? ' (anywhere in the answer)' : ' (whole answer)') + '.';
+  const codes = (list) => list.map((a) => '<code>' + esc(a) + '</code>').join(', ');
+  const lines = [];
+  if (q.kind === 'number') lines.push('A number within ' + (q.percent ? q.percent + '%' : (q.tolerance || 0)) + ' of ' + q.number + '.');
+  else if (q.all) lines.push('Must mention: ' + q.all.map((g) => g.join(' or ')).join('; ') + '.');
+  else lines.push((q.keyword ? 'Counts anywhere in the answer: ' : 'Counts as the whole answer: ') + codes(q.accept || []) + '.');
+  if (q.samples) lines.push('Counts: ' + codes(q.samples) + '.');
+  if (q.rejects) lines.push('Does not count: ' + codes(q.rejects) + '.');
+  if (q.veto) lines.push('Ruled out: ' + codes(q.veto) + '.');
+  const rule = lines
+    .map((line, i) => `<p class="ck-rule${i && /^(Does not count|Ruled out)/.test(line) ? ' ck-rule-no' : ''}">${line}</p>`)
+    .join('');
   return `      <tr data-q="${q.id || ''}">
         <th scope="row"><span class="ck-round">R${r.n}</span> ${esc(q.q)}</th>
-        <td><p class="ck-answer">${esc(q.a)}</p><p class="ck-rule">${rule}</p></td>
-        <td><input type="text" class="ck-input" aria-label="Try an answer to round ${r.n} question ${q.n}"><span class="ck-out" aria-live="polite"></span></td>
+        <td><p class="ck-answer">${esc(q.a)}</p>${rule}</td>
+        <td><input type="text" class="ck-input" aria-label="Try an answer to round ${r.n} question ${q.n}"><span class="ck-out" aria-live="polite"></span><span class="ck-why" aria-hidden="true"></span></td>
       </tr>`;
 }).join('\n')).join('\n');
 
@@ -141,7 +148,8 @@ const checkPage = `<!doctype html>
 <body class="check-page">
 <main id="main">
   <h1>What counts as right</h1>
-  <p class="check-lede">Every question, the answer that is read out, and the answers that the marking accepts. Type in the box to try one: it marks exactly as the quiz page will. Nothing on this page is scored or stored.</p>
+  <p class="check-lede">Every question, the answer that is read out, the answers that count and the answers that do not. Type in the box to try one: it marks exactly as the quiz page will. Nothing on this page is scored or stored.</p>
+  <p class="check-lede">Marking ignores capitals, accents, punctuation and the little words (the, a, an), so &ldquo;the Blue Whale&rdquo; counts. Singular and plural are the same word. One letter out counts as that word from five letters up (&ldquo;Anopholes&rdquo;, &ldquo;Bulgeria&rdquo;), and a longer form of the word counts too (&ldquo;infected&rdquo; for &ldquo;infect&rdquo;). A different name, place or meaning never counts.</p>
   <table class="check-table">
     <thead><tr><th scope="col">Question</th><th scope="col">Answer and rule</th><th scope="col">Try it</th></tr></thead>
     <tbody>
@@ -159,12 +167,14 @@ ${checkRows}
     var q = byId[row.getAttribute('data-q')];
     var input = row.querySelector('.ck-input');
     var out = row.querySelector('.ck-out');
+    var why = row.querySelector('.ck-why');
     if (!q || !input) return;
     input.addEventListener('input', function () {
-      if (!input.value.trim()) { out.textContent = ''; out.className = 'ck-out'; return; }
+      if (!input.value.trim()) { out.textContent = ''; out.className = 'ck-out'; if (why) why.textContent = ''; return; }
       var r = M.mark(q, input.value);
       out.textContent = r.ok ? 'counts' : 'does not count';
       out.className = 'ck-out ' + (r.ok ? 'is-right' : 'is-wrong');
+      if (why) why.textContent = r.how;
     });
   });
 })();
