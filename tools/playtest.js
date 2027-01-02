@@ -55,12 +55,21 @@
     check(scoreText === '1', 'the score counts only the right one', scoreText);
     check(card.querySelector('.play-total').textContent === '40', 'the score is out of 40');
 
+    /* The flag question asks what is on it, so the crescent and the star are the
+       answer; the field's colour is extra, not a requirement. */
+    var flag = answer('r7q2', 'crescent and star');
+    check(flag.classList.contains('is-right'), 'crescent and star counts without the colour');
+    var flagQ = Q.rounds[6].questions[1];
+    check(M.mark(flagQ, 'a white crescent and star on a red field').ok, 'the full description counts too');
+    check(!M.mark(flagQ, 'a star on green').ok, 'a wrong flag does not count');
+    check(!M.mark(flagQ, 'a red field').ok, 'the colour alone does not count');
+
     var round2 = document.querySelector('li[data-q="r2q1"]');
     var r2input = round2.querySelector('.ans-input');
     r2input.value = 'Australia';
     round2.querySelector('form.ans').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
     check(round2.classList.contains('is-right'), 'round 2 is marked like every other round');
-    check(card.querySelector('.play-n').textContent === '2', 'the score counts round 2 too');
+    check(card.querySelector('.play-n').textContent === '3', 'the score counts round 2 too');
 
     var r1 = document.querySelector('#r1 .round-score');
     check(r1 && /1 of 5 right/.test(r1.textContent), 'the round shows its own subtotal', r1 && r1.textContent);
