@@ -22,11 +22,17 @@
     check(!!Q, 'quiz data loaded');
     check(!!M, 'marking loaded');
 
-    var card = document.querySelector('.play-card');
+    var rail = document.querySelector('.rail');
+    var summary = document.querySelector('.summary');
+    var card = { querySelector: function (sel) { return document.querySelector(sel === '.play-n' ? '.summary-n' : sel === '.play-total' ? '.summary-total' : sel); } };
+    check(!!rail && !!document.querySelector('.rail-bar'), 'the running score bar is on the page');
+    check(!!summary, 'the end summary is on the page');
     check(!!card, 'score card is on the page');
     check(!document.querySelector('.play-name'), 'there is no name to give: nothing to type, nothing stored');
     check(!document.getElementById('scores'), 'there is no leaderboard on the page');
-    check(!document.querySelector('.play-note'), 'the score card carries the total and nothing else');
+    check(!document.querySelector('.play-card'), 'the old top score card is gone');
+    check(!document.querySelector('.play-note'), 'nothing extra sits above the rounds');
+    check(/^0 of 40 points, 0 of 8 rounds marked$/.test(rail.textContent.replace(/\s+/g, ' ').trim()), 'the rail starts at nothing marked', rail.textContent);
 
     var rows = document.querySelectorAll('li[data-q]');
     check(rows.length === 50, 'the page carries fifty rows, forty of them scored', String(rows.length));
@@ -69,7 +75,7 @@
     check(go1.disabled && go1.textContent === 'Marked', 'the round button reads Marked and is off', go1.textContent);
 
     var r1Score = r1.querySelector('.round-score');
-    check(/^1 of 5$/.test(r1Score.textContent), 'the round score sits in the heading row', r1Score.textContent);
+    check(/^1 of 5 right$/.test(r1Score.textContent), 'the round score sits in the heading row', r1Score.textContent);
     check(card.querySelector('.play-n').textContent === '1', 'the running total counts the right one', card.querySelector('.play-n').textContent);
     check(card.querySelector('.play-total').textContent === '40', 'the total is out of 40');
 
@@ -80,7 +86,7 @@
     check(q3.classList.contains('is-right'), 'a counted answer is marked right');
     check(/^Counted\./.test(q3.querySelector('.ans-mark').textContent), 'a counted answer says Counted', q3.querySelector('.ans-mark').textContent);
     check(card.querySelector('.play-n').textContent === '2', 'counting it moves the running total', card.querySelector('.play-n').textContent);
-    check(r1.querySelector('.round-score').textContent === '2 of 5', 'counting it moves the round score', r1.querySelector('.round-score').textContent);
+    check(r1.querySelector('.round-score').textContent === '2 of 5 right', 'counting it moves the round score', r1.querySelector('.round-score').textContent);
     var undo = q3.querySelector('.count-it');
     check(!!undo && undo.textContent === 'Undo', 'the overrule can be undone');
     undo.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -98,7 +104,7 @@
     go2.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     check(document.querySelector('li[data-q="r2q1"]').classList.contains('is-right'), 'round 2 is marked like every other round');
     check(card.querySelector('.play-n').textContent === '2', 'the running total counts round 2 too', card.querySelector('.play-n').textContent);
-    check(document.querySelector('#r2 .round-score').textContent === '1 of 5', 'round 2 has its own score', document.querySelector('#r2 .round-score').textContent);
+    check(document.querySelector('#r2 .round-score').textContent === '1 of 5 right', 'round 2 has its own score', document.querySelector('#r2 .round-score').textContent);
 
     /* A question with options is picked, not typed. */
     var cli0 = document.querySelector('li[data-q="r3q2"]');
@@ -136,7 +142,18 @@
     check(M.mark(Q.rounds[0].questions[0], 'Bulgeria').ok, 'a spelling slip counts');
 
     check(document.getElementById('tiebreaks').hidden && document.getElementById('spares').hidden, 'tie-breakers and spares are left to the quizmaster');
-    check(!!document.querySelector('.play-reset'), 'there is a way to start again');
+    check(!!document.querySelector('.summary-reset'), 'there is a way to start again, in the summary');
+    var row1 = summary.querySelector('[data-round="r1"] .sr-score');
+    var row3 = summary.querySelector('[data-round="r3"] .sr-score');
+    check(row1 && row1.textContent === '1 of 5', 'the summary carries round 1\'s score', row1 ? row1.textContent : 'missing');
+    check(row3 && row3.textContent === '1 of 5', 'the summary carries a marked round with one point', row3 ? row3.textContent : 'missing');
+    check(summary.querySelector('[data-round="r5"] .sr-score').textContent === 'Not marked', 'an unmarked round says so');
+    check(/^3 of 40$/.test(summary.querySelector('.summary-score').textContent.replace(/\s+/g, ' ').trim()), 'the summary states the total once', summary.querySelector('.summary-score').textContent);
+    check(/^3 of 8 rounds marked$/.test(summary.querySelector('.summary-rounds').textContent.trim()), 'the summary counts the rounds marked', summary.querySelector('.summary-rounds').textContent);
+    check(/^3 of 40 points, 3 of 8 rounds marked$/.test(rail.textContent.replace(/\s+/g, ' ').trim()), 'the rail counts the points and the rounds', rail.textContent);
+    var bar = document.querySelector('.rail-bar');
+    check(!!bar && getComputedStyle(bar).position === 'fixed', 'the rail is pinned to the bottom of the screen', bar ? getComputedStyle(bar).position : 'missing');
+    check(getComputedStyle(bar).bottom === '0px', 'it sits on the bottom edge');
     check(!!document.querySelector('.round-head .round-score'), 'the round score is in the heading row');
     /* The sticky strip must not mark a hidden section as current. */
     window.dispatchEvent(new Event('scroll'));
