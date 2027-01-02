@@ -138,6 +138,17 @@
     check(document.getElementById('tiebreaks').hidden && document.getElementById('spares').hidden, 'tie-breakers and spares are left to the quizmaster');
     check(!!document.querySelector('.play-reset'), 'there is a way to start again');
     check(!!document.querySelector('.round-head .round-score'), 'the round score is in the heading row');
+    /* The sticky strip must not mark a hidden section as current. */
+    window.dispatchEvent(new Event('scroll'));
+    var current = [].filter.call(document.querySelectorAll('.chip[aria-current]'), function (c) { return true; })
+      .map(function (c) { return c.getAttribute('data-chip'); });
+    check(current.length === 1, 'one chip is current', JSON.stringify(current));
+    check(current[0] !== 'spares' && current[0] !== 'tiebreaks', 'a hidden section is never the current chip', JSON.stringify(current));
+    check(document.querySelector('.chip[data-chip="spares"]').parentNode.hidden &&
+          document.querySelector('.chip[data-chip="tiebreaks"]').parentNode.hidden,
+          'the tie-breaker and spares chips are off the strip');
+    window.scrollTo(0, 0);
+    window.dispatchEvent(new Event('scroll'));
   } catch (err) {
     fail('test crashed', err && err.message);
   }
