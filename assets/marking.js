@@ -90,9 +90,10 @@
     /* "infected" for "infect", "spreading" for "spread" - but never for words
        of four letters or fewer, where "start" would swallow "star". */
     if (short.length >= 5 && long.indexOf(short) === 0 && long.length - short.length <= 3) return true;
-    /* One slip of the finger: a letter missing, added or swapped. Five letters
-       or more, so "bat" is not "bad" and "lira" is not "lire". */
-    if (short.length >= 5) return distance(a, b, short.length >= 10 ? 2 : 1) <= (short.length >= 10 ? 2 : 1);
+    /* One slip of the finger: a letter missing, added or swapped, and only one,
+       whatever the word's length. Five letters or more, so "bat" is not "bad"
+       and "lira" is not "lire". */
+    if (short.length >= 5) return distance(a, b, 1) <= 1;
     return false;
   }
 
