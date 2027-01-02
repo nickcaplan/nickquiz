@@ -60,7 +60,14 @@ window.QUIZ = {
             "argentina",
             "brazil",
             "france",
-            "england"
+            "england",
+            "argentina beat spain 1-0"
+          ],
+          "veto": [
+            "argentina beat",
+            "argentina won",
+            "argentina win",
+            "argentina are"
           ]
         },
         {
