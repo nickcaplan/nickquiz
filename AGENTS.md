@@ -28,6 +28,12 @@
   1440, contrast checked, and a click-through of every reveal on the live page.
   See `qa/README.md`.
 - Keep the page `noindex` while it is unlisted.
+- A marking rule is content. Changing an `accept` list, a `veto`, a `rejects`
+  entry or a tolerance changes what counts as right, so check it against the answer the same way,
+  and say so in the commit. `answers.html` is built from the same data: never edit
+  it by hand.
+- The score stays on the player's own device. There is no account, no server and
+  no leaderboard: do not add one without Nick asking for it.
 
 ## Deploy key
 

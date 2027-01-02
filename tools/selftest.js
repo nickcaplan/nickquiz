@@ -242,9 +242,19 @@
                 log('questions-only view shows no answer text',
                   !!answerText && main.textContent.indexOf(answerText) === -1,
                   answerText ? 'looked for "' + answerText.slice(0, 24) + '"' : 'no answer to compare');
-                log('questions-only view has nothing to tap in the questions',
-                  main.querySelectorAll('summary, button, details').length === 0,
-                  main.querySelectorAll('summary, button, details').length + ' interactive question elements');
+                /* The questions view is the player's now: it has answer boxes, and
+                   still no disclosure that could open an answer. */
+                log('questions-only view has no way to open an answer',
+                  main.querySelectorAll('summary, details').length === 0,
+                  main.querySelectorAll('summary, details').length + ' disclosures');
+                /* A round is marked with one button, so the fields are what an
+                   answerable page has to carry: forty of them, and one mark
+                   button a round. */
+                log('questions-only view is answerable',
+                  main.querySelectorAll('.ans input.ans-input').length === 40 &&
+                  main.querySelectorAll('.round-go').length === 8,
+                  main.querySelectorAll('.ans-input').length + ' answer boxes, ' +
+                  main.querySelectorAll('.round-go').length + ' round buttons');
                 log('questions-only view drops the answer sheet link', qdoc.querySelectorAll('.sheet').length === 0);
                 log('questions-only view has no next-round cards between the rounds',
                   qdoc.querySelectorAll('.next').length === 0,

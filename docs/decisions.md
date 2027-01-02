@@ -107,3 +107,41 @@ JavaScript-free browser gets the safe page rather than the answers (1 January
 2027).
 
 **No round subheadings.** The title is enough to identify each round; remove the explanatory lines beneath round titles, including the tie-breaker and spare sections (1 January 2027).
+
+**Players keep their own score, on their own phone (2 January 2027).** Nick asked
+for the quiz to be playable, not just readable: answers entered, marked, and a
+score kept. Marking happens in the browser, because the answers are on the page
+already and a party does not need a referee. There is no leaderboard and no
+account: a score is for the person holding the phone, and the page asks nothing of
+anyone standing in a room with a drink. That also means no database, no Function
+and no credential to look after, and the page still works with no signal.
+
+**The answer is shown as soon as it is checked.** With no leaderboard there is
+nothing to protect by hiding it, and the point of the round is to learn the answer.
+
+**Round 2 waits for the year.** The 2027 predictions cannot be marked in December,
+so their answers are saved with no mark and the score is out of 35. Marking them
+wrong by default would have made the last round a formality.
+
+**Marking forgives the writing, not the answer (2 January 2027).** Reading the
+check page, Nick found the marking too literal: "crescent and star" for the
+Turkish flag was turned away for a colour nobody asked for. The same is true of
+"Bulgeria", "the blue whale", "bats", "6 min", a surname on its own, or a French
+idiom answered as "it costs an arm and a leg". None of those is a different
+answer, so the marking now ignores capitals, accents, punctuation and the little
+words, treats singular and plural as the same word, takes one letter missing,
+added or swapped from five letters up, takes a longer form of a word ("infected"
+for "infect"), reads "didn't" as "did not", and takes an idiom in any wording of
+its meaning, literal or figurative, where the wording carries the meaning ("cost
+the eyes out of your head" does; "have a cockroach" does not). What it will not
+do is accept a different name, number, place or meaning: every question names at
+least two answers that must not count, and a `veto` list turns away answers that
+are wrong however they are worded ("sperm whale", "six hours", "green crescent
+and star"). Every accept, sample and reject in the data is run through the
+marking in `tools/checks.js`, so the data cannot promise a case the code refuses,
+and the check page shows what counts and what does not, question by question.
+
+**Supersedes "Round 2 waits for the year".** Round 2 is marked like every other
+round and the score is out of 40; there is no pending state anywhere. Its 2027
+answers are scheduled facts (Australia, Brazil, France, Namibia, six minutes) and
+were checked against sources before the round was marked.

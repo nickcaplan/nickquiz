@@ -35,7 +35,8 @@ const chips = navItems.map((c) =>
 
 function question(q, label) {
   const num = label !== undefined ? label : q.n;
-  return `      <li>
+  const qid = q.id ? ` data-q="${q.id}"` : '';
+  return `      <li${qid}>
         <details class="q">
           <summary>
             <span class="qn" aria-hidden="true">${num}</span>
@@ -93,7 +94,7 @@ let html = fs.readFileSync(path.join(root, 'templates', 'shell.html'), 'utf8');
 const map = {
   '{{title}}': esc(Q.title),
   '{{year}}': esc(Q.year),
-  '{{description}}': esc('A quiz for New Year\'s Eve. Contact Nick for the answers.'),
+  '{{description}}': esc('A quiz for New Year. Contact Nick for the answers.'),
   '{{intro}}': esc(Q.intro),
   '{{facts}}': esc(facts),
   '{{chips}}': chips,
@@ -110,3 +111,76 @@ const outPath = path.join(root, outFile);
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, html);
 console.log('built', outFile, html.length, 'bytes;', Q.rounds.length, 'rounds,', totalQ, 'questions');
+
+/* The answer-check page: every question beside the answers that count, with a
+   box that marks a typed answer the way the play view will. It is for Nick to
+   read the rules, so it is unlisted and noindex, and it is built from the same
+   data file, so it cannot drift from the quiz. */
+const checkRows = Q.rounds.map((r) => r.questions.map((q) => {
+  const codes = (list) => list.map((a) => '<code>' + esc(a) + '</code>').join(', ');
+  const lines = [];
+  if (q.kind === 'number') lines.push('A number within ' + (q.percent ? q.percent + '%' : (q.tolerance || 0)) + ' of ' + q.number + '.');
+  else if (q.all) lines.push('Must mention: ' + q.all.map((g) => g.join(' or ')).join('; ') + '.');
+  else lines.push((q.keyword ? 'Counts anywhere in the answer: ' : 'Counts as the whole answer: ') + codes(q.accept || []) + '.');
+  if (q.samples) lines.push('Counts: ' + codes(q.samples) + '.');
+  if (q.rejects) lines.push('Does not count: ' + codes(q.rejects) + '.');
+  if (q.veto) lines.push('Ruled out: ' + codes(q.veto) + '.');
+  const rule = lines
+    .map((line, i) => `<p class="ck-rule${i && /^(Does not count|Ruled out)/.test(line) ? ' ck-rule-no' : ''}">${line}</p>`)
+    .join('');
+  return `      <tr data-q="${q.id || ''}">
+        <th scope="row"><span class="ck-round">R${r.n}</span> ${esc(q.q)}</th>
+        <td><p class="ck-answer">${esc(q.a)}</p>${rule}</td>
+        <td><input type="text" class="ck-input" aria-label="Try an answer to round ${r.n} question ${q.n}"><span class="ck-out" aria-live="polite"></span><span class="ck-why" aria-hidden="true"></span></td>
+      </tr>`;
+}).join('\n')).join('\n');
+
+const checkPage = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What counts as right: ${esc(Q.title)}</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="check-page">
+<main id="main">
+  <h1>What counts as right</h1>
+  <p class="check-lede">Every question, the answer that is read out, the answers that count and the answers that do not. Type in the box to try one: it marks exactly as the quiz page will. Nothing on this page is scored or stored.</p>
+  <p class="check-lede">Marking ignores capitals, accents, punctuation and the little words (the, a, an), so &ldquo;the Blue Whale&rdquo; counts. Singular and plural are the same word. One letter out counts as that word from five letters up (&ldquo;Anopholes&rdquo;, &ldquo;Bulgeria&rdquo;), and a longer form of the word counts too (&ldquo;infected&rdquo; for &ldquo;infect&rdquo;). A different name, place or meaning never counts.</p>
+  <table class="check-table">
+    <thead><tr><th scope="col">Question</th><th scope="col">Answer and rule</th><th scope="col">Try it</th></tr></thead>
+    <tbody>
+${checkRows}
+    </tbody>
+  </table>
+</main>
+<script src="quizzes/${slug}.js"></script>
+<script src="assets/marking.js"></script>
+<script>
+(function () {
+  var Q = window.QUIZ, M = window.MARKING, byId = {};
+  Q.rounds.forEach(function (r) { r.questions.forEach(function (q) { byId[q.id] = q; }); });
+  Array.prototype.forEach.call(document.querySelectorAll('tr[data-q]'), function (row) {
+    var q = byId[row.getAttribute('data-q')];
+    var input = row.querySelector('.ck-input');
+    var out = row.querySelector('.ck-out');
+    var why = row.querySelector('.ck-why');
+    if (!q || !input) return;
+    input.addEventListener('input', function () {
+      if (!input.value.trim()) { out.textContent = ''; out.className = 'ck-out'; if (why) why.textContent = ''; return; }
+      var r = M.mark(q, input.value);
+      out.textContent = r.ok ? 'counts' : 'does not count';
+      out.className = 'ck-out ' + (r.ok ? 'is-right' : 'is-wrong');
+      if (why) why.textContent = r.how;
+    });
+  });
+})();
+</script>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(root, 'answers.html'), checkPage);
+console.log('built answers.html', checkPage.length, 'bytes');

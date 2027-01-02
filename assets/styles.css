@@ -510,3 +510,105 @@ html[data-view="questions"] .sheet { display: none !important; }
   .q { break-inside: avoid; border-color: #999; background: #fff; }
   .qt, .a p, .qn { color: #000; }
 }
+
+/* ---------- playing: answer, mark, score ---------- */
+
+.play-card {
+  max-width: var(--measure);
+  margin: 0 auto 8px;
+  padding: 14px var(--pad);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.play-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px; }
+.play-who { margin: 0; color: var(--ink-dim); font-size: 0.95rem; }
+.play-who b { color: var(--ink); font-weight: 600; }
+.play-score { margin: 0; font-family: var(--font-display); font-size: 1.35rem; color: var(--ink); white-space: nowrap; }
+.play-reset { min-height: 44px; padding: 8px 12px; font: inherit; font-size: 0.85rem; color: var(--ink-quiet); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
+.play-reset:hover { color: var(--ink); border-color: var(--accent); }
+.play-note { margin: 2px 0 0; color: var(--ink-quiet); font-size: 0.85rem; }
+.play-note:empty { display: none; }
+.play-links { margin: 6px 0 0; font-size: 0.85rem; }
+.play-card.is-complete { border-bottom-color: var(--accent); }
+
+.ans { display: flex; gap: 8px; margin: 8px 0 0; min-width: 0; }
+/* A question row can hold an input and a button; without this the row's
+   min-content width pushes the page sideways at 320 and at large text. */
+li[data-q] { min-width: 0; }
+.ans-input {
+  flex: 1 1 auto; min-width: 0; min-height: 44px;
+  padding: 10px 12px; font: inherit; color: var(--ink);
+  background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius);
+}
+.ans-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.ans-input:disabled { opacity: 0.85; }
+.ans-mark { margin: 6px 0 0; font-size: 0.9rem; }
+.ans-mark.is-right { color: var(--accent-soft); }
+.ans-mark.is-wrong { color: var(--ink-quiet); }
+.ans-mark.is-pending { color: var(--ink-quiet); font-style: italic; }
+li.is-right .qt { color: var(--ink-dim); }
+li.is-wrong .qt { color: var(--ink-quiet); }
+
+.round-score { margin: 2px 0 0; color: var(--ink-quiet); font-size: 0.85rem; }
+.round-score:empty { display: none; }
+
+/* ---------- the answer-check page (unlisted, for Nick) ---------- */
+
+.check-page { background: var(--bg); color: var(--ink); }
+.check-page main { max-width: 78ch; margin: 0 auto; padding: 24px var(--pad) 64px; }
+.check-page h1 { font-size: 1.5rem; margin-bottom: 8px; }
+.check-lede { color: var(--ink-dim); }
+.check-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.95rem; }
+.check-table th, .check-table td { text-align: left; vertical-align: top; padding: 12px 8px; border-top: 1px solid var(--line); }
+.check-table thead th { color: var(--ink-quiet); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.check-table th[scope="row"] { width: 36%; font-weight: 400; }
+.check-table th:nth-child(3), .check-table td:nth-child(3) { width: 22%; }
+/* On a phone the three columns stack, so the try-it box is wide enough to type in. */
+@media (max-width: 720px) {
+  .check-table thead { display: none; }
+  .check-table, .check-table tbody, .check-table tr, .check-table th, .check-table td { display: block; width: auto; }
+  .check-table tr { padding: 14px 0; border-top: 1px solid var(--line); }
+  .check-table th, .check-table td { border-top: 0; padding: 0 0 6px; }
+  .check-table th[scope="row"], .check-table th:nth-child(3), .check-table td:nth-child(3) { width: auto; }
+  .check-table td:last-child { padding-bottom: 0; }
+}
+.ck-round { color: var(--accent); font-weight: 600; margin-right: 6px; }
+.ck-answer { margin: 0 0 4px; color: var(--accent-soft); }
+.ck-rule { margin: 0; color: var(--ink-quiet); font-size: 0.85rem; }
+.ck-rule + .ck-rule { margin-top: 4px; }
+.ck-rule-no { color: var(--ink-quiet); opacity: 0.75; }
+.ck-rule-no code { color: var(--ink-quiet); }
+.ck-why { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--ink-quiet); }
+.ck-rule code { color: var(--ink-dim); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.ck-input { width: 100%; min-height: 40px; padding: 8px 10px; font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 8px; }
+.ck-out { display: block; margin-top: 4px; font-size: 0.85rem; }
+.ck-out.is-right { color: var(--accent-soft); }
+.ck-out.is-wrong { color: var(--ink-quiet); }
+.ck-out.is-pending { color: var(--ink-quiet); font-style: italic; }
+
+/* ---------- marking a round at a time ---------- */
+
+/* The round's own facts: the round number and its score share one row, so the
+   round's score is stated once and never under the score card. */
+.round-head { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 12px; }
+.round-head .kicker { grid-column: 1; }
+.round-head .round-score { grid-column: 2; justify-self: end; margin: 0; font-variant-numeric: tabular-nums; color: var(--ink-dim); }
+.round-head h2 { grid-column: 1 / -1; }
+.round-head .reveal-round { grid-column: 1 / -1; justify-self: start; }
+
+/* With no button beside it, the field says what it is for. */
+.ans-input::placeholder { color: var(--ink-quiet); opacity: 1; }
+
+/* The round's one action, at the end of the round. The width is set from the
+   longer label so the button does not shrink when it reads "Marked". */
+.round-foot { display: flex; justify-content: flex-end; margin: 14px 0 0; }
+.round-go { min-width: 9.5em; min-height: 44px; padding: 10px 22px; font: inherit; font-weight: 600; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: var(--radius); cursor: pointer; }
+.round-go:disabled { background: var(--line-strong); color: var(--ink-dim); cursor: default; }
+
+/* A mark, and the quiet way to overrule one. */
+.ans-mark.is-blank { color: var(--ink-quiet); }
+/* The overrule sits on its own line under the mark: a quiet text action, 44px to
+   hit, as wide in both states so "Undo" does not shift the row. */
+.count-it { display: flex; min-width: 5.6em; min-height: 44px; align-items: center; padding: 0 10px; margin: 0 0 0 -10px; font: inherit; font-size: 0.85rem; color: var(--ink-dim); background: transparent; border: 0; border-radius: var(--radius); cursor: pointer; }
+.count-it:hover { color: var(--ink); }
+.count-it.is-on { color: var(--ink-quiet); }
