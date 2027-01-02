@@ -119,6 +119,7 @@
       input.spellcheck = false;
       if (q.kind === 'number') input.setAttribute('inputmode', 'numeric');
       input.setAttribute('aria-label', 'Your answer to ' + qt.textContent);
+      input.placeholder = 'Your answer';
       row.appendChild(input);
       li.appendChild(row);
 
@@ -217,6 +218,9 @@
       keep();
       renderAll();
       paint();
+      /* Marking grows the round above the button, so the player is put back at
+         the round's top to read it from the first answer. */
+      section.scrollIntoView({ block: 'start' });
     });
 
     items.forEach(function (it) { it.input.addEventListener('input', syncGo); });
