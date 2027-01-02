@@ -98,8 +98,19 @@
     if (!railBar) return;
     var box = summary.getBoundingClientRect();
     var summaryInView = box.top < window.innerHeight - 40 && box.bottom > 0;
-    railBar.classList.toggle('is-hidden', summaryInView || typing());
+    var hide = summaryInView || typing();
+    railBar.classList.toggle('is-hidden', hide);
+    /* The page keeps a gap the size of the bar, and the bar grows when the text
+       does (200% text wraps the line), so the gap is measured, not guessed. */
+    if (!hide) {
+      var h = Math.round(railBar.getBoundingClientRect().height);
+      if (h && h !== lastBarHeight) {
+        lastBarHeight = h;
+        document.documentElement.style.setProperty('--rail-h', h + 'px');
+      }
+    }
   }
+  var lastBarHeight = 0;
   window.addEventListener('scroll', syncBar, { passive: true });
   window.addEventListener('resize', syncBar);
   syncBar();
@@ -134,7 +145,14 @@
   /* A phone keyboard lifts the page, and a pinned bar would sit over the field
      being typed in, so it steps aside while a field has focus. */
   document.addEventListener('focusin', syncBar);
-  document.addEventListener('focusout', syncBar);
+  /* A click on Mark round blurs the field first. If the bar came back at that
+     moment it would sit under the pointer and swallow the click, so it waits for
+     the click to land before it returns. */
+  var showTimer = null;
+  document.addEventListener('focusout', function () {
+    clearTimeout(showTimer);
+    showTimer = setTimeout(syncBar, 250);
+  });
 
   resetEl.addEventListener('click', function () {
     if (!window.confirm('Clear every answer and start again?')) return;
