@@ -65,7 +65,7 @@
   function paint() {
     scoreEl.textContent = String(score());
     var done = answered();
-    noteEl.textContent = done ? done + ' of ' + TOTAL + ' answered' : '';
+    noteEl.textContent = done ? done + ' answered' : '';
   }
 
   resetEl.addEventListener('click', function () {
