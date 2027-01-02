@@ -152,6 +152,22 @@
     check(/^3 of 8 rounds marked$/.test(summary.querySelector('.summary-rounds').textContent.trim()), 'the summary counts the rounds marked', summary.querySelector('.summary-rounds').textContent);
     check(/^3 of 40 points, 3 of 8 rounds marked$/.test(rail.textContent.replace(/\s+/g, ' ').trim()), 'the rail counts the points and the rounds', rail.textContent);
     var bar = document.querySelector('.rail-bar');
+    /* The bar's gap follows its measured height, and its line-height grows with
+       the text, so 200% text cannot overlap itself. */
+    var lh = parseFloat(getComputedStyle(document.querySelector('.rail > span')).lineHeight);
+    var fs = parseFloat(getComputedStyle(document.querySelector('.rail > span')).fontSize);
+    check(lh >= fs * 1.2, 'the score line has room for its own text', lh + 'px line for ' + fs + 'px text');
+    var barH = Math.round(bar.getBoundingClientRect().height);
+    var gap = Math.round(parseFloat(getComputedStyle(document.body).paddingBottom));
+    check(Math.abs(gap - barH) <= 1, 'the page keeps a gap the size of the bar', 'gap ' + gap + 'px, bar ' + barH + 'px');
+    /* A blur must not bring the bar back before the click that caused it lands. */
+    var field = document.querySelector('li[data-q="r6q1"] .ans-input');
+    if (field) {
+      field.focus();
+      check(bar.classList.contains('is-hidden'), 'the bar steps aside while a field has focus');
+      field.blur();
+      check(bar.classList.contains('is-hidden'), 'the bar waits before returning, so a click is not swallowed');
+    }
     check(!!bar && getComputedStyle(bar).position === 'fixed', 'the rail is pinned to the bottom of the screen', bar ? getComputedStyle(bar).position : 'missing');
     check(getComputedStyle(bar).bottom === '0px', 'it sits on the bottom edge');
     check(!!document.querySelector('.round-head .round-score'), 'the round score is in the heading row');
