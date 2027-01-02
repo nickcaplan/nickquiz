@@ -18,6 +18,15 @@
   });
 
   safe(function () {
+    /* No JavaScript means no score: the bar must not sit over a question, and
+       the page must not keep a gap for it. */
+    log('no-JS: the score bar is not shown', display('.rail-bar') === 'none', 'rail-bar display is ' + display('.rail-bar'));
+    var pad = getComputedStyle(document.body).paddingBottom;
+    log('no-JS: no gap is kept for the score bar', pad === '0px', 'body padding-bottom is ' + pad);
+    log('no-JS: the rail is empty', (document.querySelector('.rail') || {}).textContent === '', 'rail text is "' + ((document.querySelector('.rail') || {}).textContent || '') + '"');
+  });
+
+  safe(function () {
     var cards = [].slice.call(document.querySelectorAll('.next'));
     var shown = cards.filter(function (c) { return getComputedStyle(c).display !== 'none'; });
     log('no-JS: between-rounds cards are hidden', cards.length === 8 && shown.length === 0,
