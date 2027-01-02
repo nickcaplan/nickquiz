@@ -586,34 +586,29 @@ li.is-wrong .qt { color: var(--ink-quiet); }
 .ck-out.is-wrong { color: var(--ink-quiet); }
 .ck-out.is-pending { color: var(--ink-quiet); font-style: italic; }
 
-/* ---------- marking a round at a time (design agent, 2 January 2027) ---------- */
+/* ---------- marking a round at a time ---------- */
 
-/* Design prototype: marking a round at a time. Additions to assets/styles.css. */
-
-/* The score card carries the running total, and nothing else. */
-.play-card .play-note { display: none; }
-
-/* The round's own facts: the round number and its score share one row,
-   so the round's score is stated once and never under the score card. */
+/* The round's own facts: the round number and its score share one row, so the
+   round's score is stated once and never under the score card. */
 .round-head { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 12px; }
 .round-head .kicker { grid-column: 1; }
 .round-head .round-score { grid-column: 2; justify-self: end; margin: 0; font-variant-numeric: tabular-nums; color: var(--ink-dim); }
 .round-head h2 { grid-column: 1 / -1; }
 .round-head .reveal-round { grid-column: 1 / -1; justify-self: start; }
 
-/* The answer row: one field. The round has one button, not five. */
-.ans { display: flex; gap: 8px; margin: 8px 0 0; min-width: 0; }
-.ans-input { flex: 1 1 auto; min-width: 0; }
-li[data-q] { min-width: 0; }
+/* With no button beside it, the field says what it is for. */
+.ans-input::placeholder { color: var(--ink-quiet); opacity: 1; }
 
-/* The round's one action, at the end of the round. */
+/* The round's one action, at the end of the round. The width is set from the
+   longer label so the button does not shrink when it reads "Marked". */
 .round-foot { display: flex; justify-content: flex-end; margin: 14px 0 0; }
-.round-go { min-height: 44px; padding: 10px 22px; font: inherit; font-weight: 600; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: var(--radius); cursor: pointer; }
+.round-go { min-width: 9.5em; min-height: 44px; padding: 10px 22px; font: inherit; font-weight: 600; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: var(--radius); cursor: pointer; }
 .round-go:disabled { background: var(--line-strong); color: var(--ink-dim); cursor: default; }
 
 /* A mark, and the quiet way to overrule one. */
 .ans-mark.is-blank { color: var(--ink-quiet); }
-/* The overrule sits on its own line under the mark: a quiet text action, 44px to hit. */
-.count-it { display: flex; width: max-content; min-height: 44px; align-items: center; padding: 0 10px; margin: 0 0 0 -10px; font: inherit; font-size: 0.85rem; color: var(--ink-dim); background: transparent; border: 0; border-radius: var(--radius); cursor: pointer; }
+/* The overrule sits on its own line under the mark: a quiet text action, 44px to
+   hit, as wide in both states so "Undo" does not shift the row. */
+.count-it { display: flex; min-width: 5.6em; min-height: 44px; align-items: center; padding: 0 10px; margin: 0 0 0 -10px; font: inherit; font-size: 0.85rem; color: var(--ink-dim); background: transparent; border: 0; border-radius: var(--radius); cursor: pointer; }
 .count-it:hover { color: var(--ink); }
 .count-it.is-on { color: var(--ink-quiet); }
