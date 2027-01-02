@@ -161,6 +161,37 @@
     return null;
   }
 
+  /* Every distinct number an answer names. A question whose answer is one
+     number cannot be answered with two: "6,000 and 60,000" names two values,
+     and reading the first one would mark a guess that names the wrong one too. */
+  function numbersIn(value) {
+    var s = String(value == null ? '' : value).toLowerCase();
+    /* "6,000" and "1 000" are one number, not two. */
+    s = s.replace(/(\d)[\u00A0,\u2009\s](?=\d{3}(?!\d))/g, '$1');
+    var found = [];
+    function add(n) { if (n !== null && !isNaN(n) && found.indexOf(n) === -1) found.push(n); }
+    var digits = /\d+(?:\.\d+)?/g, m;
+    while ((m = digits.exec(s))) {
+      var n = parseFloat(m[0]);
+      var rest = s.slice(m.index + m[0].length);
+      if (/^\s*(million|m)\b/.test(rest)) n *= 1000000;
+      else if (/^\s*(thousand|k)\b/.test(rest)) n *= 1000;
+      add(n);
+    }
+    /* Number words, read once the digits and their multiplier words are out of
+       the way, so "6 thousand" is not counted again as the word "thousand". */
+    var words = s.replace(/\d+(?:\.\d+)?\s*(?:million|thousand|m|k)?/g, ' ')
+      .replace(/[^a-z\s-]/g, ' ')
+      .split(/[\s-]+/).filter(Boolean);
+    var run = [];
+    for (var i = 0; i < words.length; i++) {
+      if (WORDS[words[i]] !== undefined) { run.push(words[i]); }
+      else { if (run.length) add(wordsToNumber(run.join(' '))); run = []; }
+    }
+    if (run.length) add(wordsToNumber(run.join(' ')));
+    return found;
+  }
+
   /* q: the question record. value: what the player typed.
      Returns {ok: boolean, how: string} - how is for the check page only. */
   /* An answer can negate one thing and still answer the question: "Not
@@ -188,6 +219,11 @@
     if (q.kind === 'number') {
       /* "not 6,000" is not the answer; "6,000, not 600" is. */
       if (!positive.length) return { ok: false, how: 'negated' };
+      var said = numbersIn(positive.join(' '));
+      /* "6,000 and 60,000" answers a question that has one number in it with
+         two, so it is turned away rather than read as whichever came first.
+         Saying the same number twice ("6,000, i.e. 6000") is still one number. */
+      if (said.length > 1) return { ok: false, how: 'more than one number: ' + said.join(' and ') };
       var n = parseNumber(positive.join(' '));
       if (n === null) return { ok: false, how: 'not a number' };
       var target = q.number;
@@ -247,7 +283,7 @@
 
   var api = {
     mark: mark, normalise: normalise, tokens: tokens, parseNumber: parseNumber,
-    sameWord: sameWord, hasRun: hasRun
+    numbersIn: numbersIn, sameWord: sameWord, hasRun: hasRun
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.MARKING = api;
