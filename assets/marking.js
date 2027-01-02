@@ -163,15 +163,32 @@
 
   /* q: the question record. value: what the player typed.
      Returns {ok: boolean, how: string} - how is for the check page only. */
+  /* An answer can negate one thing and still answer the question: "Not
+     Argentina, Spain" says Spain. So the answer is read in clauses, split where
+     a sentence turns (a comma, a semicolon, "but", "however", "although"), and a
+     negation only reaches the rest of its own clause. */
+  function clauses(value) {
+    return String(value == null ? '' : value)
+      .split(/[,;]|\bbut\b|\bhowever\b|\balthough\b|\bthough\b/i)
+      .map(tokens)
+      .filter(function (t) { return t.length; })
+      .map(function (t) { return { toks: t, neg: hasNegation(t) }; });
+  }
+
   function mark(q, value) {
     if (!q) return { ok: false, how: 'no question' };
     var given = String(value == null ? '' : value).trim();
     if (!given) return { ok: false, how: 'empty' };
 
+    var parts = clauses(given);
+    /* What the answer actually asserts: everything outside a negated clause. */
+    var positive = [];
+    parts.forEach(function (c) { if (!c.neg) positive = positive.concat(c.toks); });
+
     if (q.kind === 'number') {
-      /* "not 6,000" is not the answer. */
-      if (hasNegation(tokens(given))) return { ok: false, how: 'negated' };
-      var n = parseNumber(given);
+      /* "not 6,000" is not the answer; "6,000, not 600" is. */
+      if (!positive.length) return { ok: false, how: 'negated' };
+      var n = parseNumber(positive.join(' '));
       if (n === null) return { ok: false, how: 'not a number' };
       var target = q.number;
       var tol = q.tolerance || 0;
@@ -179,47 +196,50 @@
       return { ok: Math.abs(n - target) <= tol, how: 'number ' + n + ' vs ' + target + ' ±' + tol };
     }
 
-    var toks = tokens(given);
-    /* "not Spain" and "never expensive" say the opposite of the answer, so an
-       answer that negates only counts when the accepted phrase negates too
-       ("he didn't turn up" is the answer to poser un lapin, and keeps working). */
-    var negated = hasNegation(toks);
-
     /* Words that rule an answer out, whatever else it says: a sperm whale is
        not the blue whale, and six hours is not six minutes. */
+    var all = [];
+    parts.forEach(function (c) { all = all.concat(c.toks); });
     var veto = q.veto || [];
     for (var v = 0; v < veto.length; v++) {
-      if (hasRun(toks, tokens(veto[v]))) return { ok: false, how: 'ruled out by "' + veto[v] + '"' };
+      if (hasRun(all, tokens(veto[v]))) return { ok: false, how: 'ruled out by "' + veto[v] + '"' };
     }
 
     /* Groups: every group needs one hit. Used for answers that are a phrase
        rather than a name, so "number of people each case infects" counts. */
     if (q.all && q.all.length) {
-      if (negated) return { ok: false, how: 'negated' };
+      if (!positive.length) return { ok: false, how: 'negated' };
       for (var g = 0; g < q.all.length; g++) {
         var group = q.all[g];
         var hit = false;
         for (var i = 0; i < group.length; i++) {
-          if (hasRun(toks, tokens(group[i]))) { hit = true; break; }
+          if (hasRun(positive, tokens(group[i]))) { hit = true; break; }
         }
         if (!hit) return { ok: false, how: 'missing ' + group.join(' or ') };
       }
       return { ok: true, how: 'all groups present' };
     }
 
+    /* A phrase counts in a clause that asserts it. A negated clause only counts
+       when the accepted phrase negates too: "he didn't turn up" is the answer to
+       poser un lapin, and "not Spain" is not the answer to anything. */
     var accept = q.accept || [];
     for (var k = 0; k < accept.length; k++) {
       var want = tokens(accept[k]);
       if (!want.length) continue;
-      if (hasNegation(want) !== negated) continue;
-      if (q.keyword) {
-        if (hasRun(toks, want)) return { ok: true, how: 'contains "' + accept[k] + '"' };
-      } else if (toks.length === want.length) {
-        var same = true;
-        for (var t = 0; t < want.length; t++) {
-          if (!sameWord(toks[t], want[t])) { same = false; break; }
+      var wantNeg = hasNegation(want);
+      for (var c = 0; c < parts.length; c++) {
+        if (parts[c].neg !== wantNeg) continue;
+        var toks = parts[c].toks;
+        if (q.keyword) {
+          if (hasRun(toks, want)) return { ok: true, how: 'contains "' + accept[k] + '"' };
+        } else if (toks.length === want.length) {
+          var same = true;
+          for (var t = 0; t < want.length; t++) {
+            if (!sameWord(toks[t], want[t])) { same = false; break; }
+          }
+          if (same) return { ok: true, how: 'equals "' + accept[k] + '"' };
         }
-        if (same) return { ok: true, how: 'equals "' + accept[k] + '"' };
       }
     }
     return { ok: false, how: 'no match' };
