@@ -200,32 +200,53 @@
      negation only reaches the rest of its own clause. */
   function clauses(value) {
     return String(value == null ? '' : value)
-      .split(/[,;]|\bbut\b|\bhowever\b|\balthough\b|\bthough\b/i)
-      .map(tokens)
-      .filter(function (t) { return t.length; })
-      .map(function (t) { return { toks: t, neg: hasNegation(t) }; });
+      .split(/(?:[.!?]+(?=\s|$))|[,;]|\bbut\b|\bhowever\b|\balthough\b|\bthough\b/i)
+      .map(function (raw) {
+        var t = tokens(raw);
+        /* The clause keeps its own text: tokens split "19.8" into 19 and 8, so a
+           number is read from the text the player typed, not from the tokens. */
+        return { raw: raw, toks: t, neg: hasNegation(t) };
+      })
+      .filter(function (c) { return c.toks.length; });
   }
 
   function mark(q, value) {
     if (!q) return { ok: false, how: 'no question' };
     var given = String(value == null ? '' : value).trim();
     if (!given) return { ok: false, how: 'empty' };
+    /* "6,000" is one number, so its separator is not a place a clause turns. */
+    given = given.replace(/(\d)[\u00A0,\u2009](?=\d{3}(?!\d))/g, '$1');
 
     var parts = clauses(given);
     /* What the answer actually asserts: everything outside a negated clause. */
     var positive = [];
-    parts.forEach(function (c) { if (!c.neg) positive = positive.concat(c.toks); });
+    var positiveTexts = [];
+    parts.forEach(function (c) {
+      if (c.neg) return;
+      positive = positive.concat(c.toks);
+      positiveTexts.push(c.raw);
+    });
 
     if (q.kind === 'number') {
       /* "not 6,000" is not the answer; "6,000, not 600" is. */
       if (!positive.length) return { ok: false, how: 'negated' };
-      var said = numbersIn(positive.join(' '));
-      /* "6,000 and 60,000" answers a question that has one number in it with
-         two, so it is turned away rather than read as whichever came first.
-         Saying the same number twice ("6,000, i.e. 6000") is still one number. */
-      if (said.length > 1) return { ok: false, how: 'more than one number: ' + said.join(' and ') };
-      var n = parseNumber(positive.join(' '));
-      if (n === null) return { ok: false, how: 'not a number' };
+      /* The answer is the first number the player claims. An explanation can
+         carry numbers of its own ("About 6,000. A 2011 count found 5,879"), so
+         each clause is read on its own; a clause that names two different
+         numbers names no single value, so "6,000 and 60,000" is turned away
+         rather than read as whichever came first. Saying the same number twice
+         ("6,000, i.e. 6000") is still one number. */
+      var said = null, claim = null;
+      for (var ci = 0; ci < positiveTexts.length && claim === null; ci++) {
+        var nums = numbersIn(positiveTexts[ci]);
+        if (!nums.length) continue;
+        if (nums.length > 1) return { ok: false, how: 'more than one number: ' + nums.join(' and ') };
+        claim = positiveTexts[ci];
+        said = nums[0];
+      }
+      if (claim === null) return { ok: false, how: 'not a number' };
+      var n = parseNumber(claim);
+      if (n === null) n = said;
       var target = q.number;
       var tol = q.tolerance || 0;
       if (q.percent) tol = Math.abs(target) * (q.percent / 100);
