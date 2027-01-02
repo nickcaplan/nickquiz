@@ -268,6 +268,33 @@ Object.keys(cases).forEach((name) => {
   ok(name, wrong.length === 0, wrong.length ? wrong.map(([id, typed]) => id + ' ' + JSON.stringify(typed)).join(' | ') : cases[name].length + ' cases');
 });
 
+// An answer that negates says the opposite, so it counts only where the accepted
+// phrase negates too ("he didn't turn up" for poser un lapin). Checked on all forty.
+const NEG = ['not', 'never'];
+const negFail = [];
+const negKept = [];
+scored.forEach((q) => {
+  const plain = (q.accept || []).concat(q.samples || [])
+    .filter((a) => !/\b(not|never|no|none|nothing|nobody)\b/.test(String(a).toLowerCase()))[0];
+  if (!plain) return;
+  NEG.forEach((word) => {
+    if (M.mark(q, word + ' ' + plain).ok) negFail.push(q.id + ' ' + word + ' ' + plain);
+  });
+  if (!M.mark(q, plain).ok) negKept.push(q.id + ' ' + plain);
+});
+ok('a negated answer never counts', negFail.length === 0, negFail.slice(0, 5).join(' | ') || 'all forty questions');
+ok('the plain answer still counts', negKept.length === 0, negKept.join(' | ') || 'all forty questions');
+ok('an answer that negates counts where the phrase negates',
+  M.mark(byId.r6q3, "he didn't turn up").ok && M.mark(byId.r6q3, 'did not turn up').ok &&
+  !M.mark(byId.r6q1, 'not expensive').ok,
+  'not turn up yes, not expensive no');
+ok('two slips in one word do not count',
+  !M.mark(byId.r4q1, 'balaneptera musculus').ok && M.mark(byId.r4q1, 'balaenopterx musculus').ok,
+  'one edit counts, two do not');
+ok('a sentence that names the winner the wrong way round does not count',
+  !M.mark(byId.r1q3, 'Argentina beat Spain 1-0').ok && M.mark(byId.r1q3, 'Spain beat Argentina 1-0').ok,
+  'veto on "argentina beat"');
+
 // Nick reads the check page to see the rules, so it has to carry them.
 const answers = read('answers.html');
 const rejectLines = (answers.match(/Does not count:/g) || []).length;
