@@ -65,11 +65,11 @@
   function paint() {
     scoreEl.textContent = String(score());
     var done = answered();
-    noteEl.textContent = done + ' of ' + TOTAL + ' answered.';
+    noteEl.textContent = done ? done + ' of ' + TOTAL + ' answered' : '';
   }
 
   resetEl.addEventListener('click', function () {
-    if (!window.confirm('Clear every answer on this phone and start again?')) return;
+    if (!window.confirm('Clear every answer and start again?')) return;
     saved = {};
     keep();
     window.location.reload();
