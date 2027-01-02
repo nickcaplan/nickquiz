@@ -43,32 +43,98 @@
     return n;
   }
 
-  /* --- the score card: the running total, and the way to start again --- */
-  var card = document.createElement('section');
-  card.className = 'play-card';
-  card.setAttribute('aria-label', 'Your score');
-  card.innerHTML =
-    '<div class="play-top">' +
-      '<p class="play-score"><span class="play-n">0</span> of <span class="play-total"></span></p>' +
-      '<button type="button" class="play-reset">Start again</button>' +
-    '</div>';
-
+  /* --- the rail above the chips: points and rounds as the player goes ---
+     The total is stated here and in the end summary, nowhere else, and the
+     way to start again lives in the summary. */
+  var rail = document.querySelector('.rail');
   var main = document.getElementById('main');
-  if (main && main.firstChild) main.insertBefore(card, main.firstChild);
 
-  var scoreEl = card.querySelector('.play-n');
-  var totalEl = card.querySelector('.play-total');
-  var resetEl = card.querySelector('.play-reset');
+  function roundsMarked() {
+    return Q.rounds.filter(function (r) {
+      return r.questions.every(function (q) { return !!saved[q.id]; });
+    }).length;
+  }
 
-  totalEl.textContent = String(TOTAL);
+  /* The end summary: the total, how many rounds are marked, and every round's
+     own score, so a player can see where the points came from. */
+  var summary = document.createElement('section');
+  summary.className = 'summary';
+  summary.setAttribute('aria-labelledby', 'summary-h');
+  summary.innerHTML =
+    '<h2 id="summary-h">Your score</h2>' +
+    '<p class="summary-score"><b class="summary-n">0</b> of <span class="summary-total"></span></p>' +
+    '<p class="summary-rounds"></p>' +
+    '<ol class="summary-rows"></ol>' +
+    '<button type="button" class="summary-reset">Start again</button>';
+
+  var summaryN = summary.querySelector('.summary-n');
+  var summaryTotal = summary.querySelector('.summary-total');
+  var summaryRounds = summary.querySelector('.summary-rounds');
+  var summaryRows = summary.querySelector('.summary-rows');
+  var resetEl = summary.querySelector('.summary-reset');
+
+  summaryTotal.textContent = String(TOTAL);
+  Q.rounds.forEach(function (r) {
+    var li = document.createElement('li');
+    li.setAttribute('data-round', r.id);
+    li.innerHTML =
+      '<span class="sr-n">' + r.n + '</span>' +
+      '<span class="sr-name"></span>' +
+      '<span class="sr-score"></span>';
+    li.querySelector('.sr-name').textContent = r.title;
+    summaryRows.appendChild(li);
+  });
+
+  /* The summary states the total itself, so the pinned bar steps aside while
+     the summary is on screen rather than saying it twice; and it steps aside
+     while a field has focus, because a phone keyboard would lift it over the
+     field being typed in. */
+  var railBar = document.querySelector('.rail-bar');
+  function typing() {
+    var el = document.activeElement;
+    return !!(el && /^(input|textarea)$/i.test(el.tagName));
+  }
+  function syncBar() {
+    if (!railBar) return;
+    var box = summary.getBoundingClientRect();
+    var summaryInView = box.top < window.innerHeight - 40 && box.bottom > 0;
+    railBar.classList.toggle('is-hidden', summaryInView || typing());
+  }
+  window.addEventListener('scroll', syncBar, { passive: true });
+  window.addEventListener('resize', syncBar);
+  syncBar();
+
+  var lastRound = document.querySelector('#' + Q.rounds[Q.rounds.length - 1].id);
+  if (lastRound && lastRound.parentNode) lastRound.parentNode.insertBefore(summary, lastRound.nextSibling);
+  else if (main) main.appendChild(summary);
 
   function paint() {
-    scoreEl.textContent = String(score());
-    var all = Q.rounds.every(function (r) {
-      return r.questions.every(function (q) { return !!saved[q.id]; });
+    var pts = score();
+    var marked = roundsMarked();
+    if (rail) {
+      rail.innerHTML = '<span><b>' + pts + '</b> of <b>' + TOTAL + '</b> points, ' +
+        '<b>' + marked + '</b> of <b>' + Q.rounds.length + '</b> rounds marked</span>';
+    }
+    summaryN.textContent = String(pts);
+    summaryRounds.textContent = marked === Q.rounds.length
+      ? 'All ' + Q.rounds.length + ' rounds marked'
+      : marked + ' of ' + Q.rounds.length + ' rounds marked';
+    Q.rounds.forEach(function (r) {
+      var li = summaryRows.querySelector('[data-round="' + r.id + '"]');
+      if (!li) return;
+      var done = r.questions.every(function (q) { return !!saved[q.id]; });
+      var got = 0;
+      r.questions.forEach(function (q) { if (counts(saved[q.id])) got += 1; });
+      var scoreEl = li.querySelector('.sr-score');
+      scoreEl.textContent = done ? got + ' of ' + r.questions.length : 'Not marked';
+      li.classList.toggle('is-marked', done);
     });
-    card.classList.toggle('is-complete', all);
   }
+
+  /* A phone keyboard lifts the page, and a pinned bar would sit over the field
+     being typed in, so it steps aside while a field has focus. */
+  document.addEventListener('focusin', syncBar);
+  document.addEventListener('focusout', syncBar);
 
   resetEl.addEventListener('click', function () {
     if (!window.confirm('Clear every answer and start again?')) return;
@@ -301,7 +367,7 @@
       if (!marked()) { roundScore.textContent = ''; return; }
       var got = 0;
       r.questions.forEach(function (q) { if (counts(saved[q.id])) got += 1; });
-      roundScore.textContent = got + ' of ' + r.questions.length;
+      roundScore.textContent = got + ' of ' + r.questions.length + ' right';
     }
 
     function renderAll() {

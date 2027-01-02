@@ -206,7 +206,7 @@ html:not([data-view="questions"]) .sf-brief { display: none; }
   background: rgba(13, 21, 18, 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
-  padding: 6px 0 8px;
+  padding: 4px 0;
 }
 .chips {
   list-style: none;
@@ -513,23 +513,47 @@ html[data-view="questions"] .sheet { display: none !important; }
 
 /* ---------- playing: answer, mark, score ---------- */
 
-.play-card {
-  max-width: var(--measure);
-  margin: 0 auto 8px;
-  padding: 14px var(--pad);
+/* The running score, pinned to the bottom of the screen so a player can see
+   their points and their rounds without scrolling back. The body keeps a gap
+   for it, so it never covers an answer, a Count it or the footer. */
+.rail-bar { display: none; }
+html[data-view="questions"] .rail-bar {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background: var(--bg);
   border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
 }
-.play-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px; }
-.play-who { margin: 0; color: var(--ink-dim); font-size: 0.95rem; }
-.play-who b { color: var(--ink); font-weight: 600; }
-.play-score { margin: 0; font-family: var(--font-display); font-size: 1.35rem; color: var(--ink); white-space: nowrap; }
-.play-reset { min-height: 44px; padding: 8px 12px; font: inherit; font-size: 0.85rem; color: var(--ink-quiet); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
-.play-reset:hover { color: var(--ink); border-color: var(--accent); }
-.play-note { margin: 2px 0 0; color: var(--ink-quiet); font-size: 0.85rem; }
-.play-note:empty { display: none; }
-.play-links { margin: 6px 0 0; font-size: 0.85rem; }
-.play-card.is-complete { border-bottom-color: var(--accent); }
+/* Room for the bar, so the footer and the last control scroll clear of it, and
+   jumps or focused fields never land under it. */
+html[data-view="questions"] body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+html[data-view="questions"] { scroll-padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+html[data-view="questions"] .rail-bar.is-hidden { display: none; }
+.rail { max-width: var(--measure); margin: 0 auto; padding: 0 var(--pad); display: flex; align-items: center; min-height: 44px; color: var(--ink-quiet); }
+.rail > span { font-size: 0.8rem; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.rail b { color: var(--ink); font-weight: 600; }
+@media (min-width: 720px) { .rail { max-width: 1080px; } }
+
+/* The end summary: the total once, then every round's own score. */
+.summary { max-width: var(--measure); margin: 36px auto 48px; padding: 24px var(--pad) 0; border-top: 1px solid var(--line); }
+.summary h2 { margin: 0 0 6px; font-size: 1.5rem; }
+.summary-score { margin: 0; font-family: var(--font-display); font-size: 2.4rem; line-height: 1.05; color: var(--ink); }
+.summary-score b { font-weight: 400; }
+.summary-rounds { margin: 6px 0 18px; color: var(--ink-quiet); }
+.summary-rows { list-style: none; margin: 0 0 20px; padding: 0; }
+.summary-rows li { display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
+.summary-rows li:last-child { border-bottom: 1px solid var(--line); }
+.sr-n { color: var(--ink-quiet); font-variant-numeric: tabular-nums; }
+.sr-name { min-width: 0; overflow-wrap: anywhere; }
+.sr-score { color: var(--ink-quiet); white-space: nowrap; }
+.summary-rows li.is-marked .sr-score { color: var(--ink); }
+.summary-reset { min-height: 44px; padding: 8px 12px; font: inherit; font-size: 0.85rem; color: var(--ink-quiet); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
+.summary-reset:hover { color: var(--ink); border-color: var(--accent); }
+.summary-reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .ans { display: flex; gap: 8px; margin: 8px 0 0; min-width: 0; }
 /* A question row can hold an input and a button; without this the row's
