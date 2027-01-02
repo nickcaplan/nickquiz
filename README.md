@@ -52,8 +52,8 @@ as it is checked, against the `accept` list on its question in the data file; th
 answer and its mark are kept in this browser only, so the score survives a reload
 and nothing is sent anywhere. There is no leaderboard and no account, on purpose.
 
-Round 2 asks what will happen in 2027, so it cannot be marked on the night. Its
-answers are saved with no mark, and the score is out of 35.
+Every round is marked, including round 2, whose 2027 answers are scheduled facts
+rather than guesses. The score is out of 40 and there is no pending state.
 
 Marking rules live with the question:
 
@@ -63,7 +63,6 @@ Marking rules live with the question:
 | `keyword` | `true` means the answer may appear anywhere in what the player typed. |
 | `kind: 'number'`, `number`, `tolerance` or `percent` | A number question: counts within the tolerance. Words count too ("six thousand"). |
 | `all` | Every group needs one hit, for answers that are a phrase rather than a name. |
-| `pending` | Not marked on the night; the round is out of the score. |
 
 `answers.html` lists all of it, question by question, with a box that marks what
 you type, so the rules can be read and tested before the quiz goes out.
