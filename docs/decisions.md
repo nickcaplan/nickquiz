@@ -107,3 +107,18 @@ JavaScript-free browser gets the safe page rather than the answers (1 January
 2027).
 
 **No round subheadings.** The title is enough to identify each round; remove the explanatory lines beneath round titles, including the tie-breaker and spare sections (1 January 2027).
+
+**Players keep their own score, on their own phone (2 January 2027).** Nick asked
+for the quiz to be playable, not just readable: answers entered, marked, and a
+score kept. Marking happens in the browser, because the answers are on the page
+already and a party does not need a referee. There is no leaderboard and no
+account: a score is for the person holding the phone, and the page asks nothing of
+anyone standing in a room with a drink. That also means no database, no Function
+and no credential to look after, and the page still works with no signal.
+
+**The answer is shown as soon as it is checked.** With no leaderboard there is
+nothing to protect by hiding it, and the point of the round is to learn the answer.
+
+**Round 2 waits for the year.** The 2027 predictions cannot be marked in December,
+so their answers are saved with no mark and the score is out of 35. Marking them
+wrong by default would have made the last round a formality.
