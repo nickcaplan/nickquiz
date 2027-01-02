@@ -226,7 +226,19 @@ const cases = {
     ['r8q3', 'six thousand', true],
     ['r8q3', 'about 5,879', true],
     ['r8q4', 'in 1996', true],
-    ['r2q5', 'six minutes 22 seconds', true]
+    ['r2q5', 'six minutes 22 seconds', true],
+    ['r8q3', '6 thousand', true],
+    ['r8q3', '6,000, i.e. 6000', true],
+    ['r4q2', '3 hearts', true]
+  ],
+  'two different numbers are not an answer': [
+    ['r8q3', '6,000 and 60,000', false],
+    ['r8q3', '600, 6,000 or 60,000', false],
+    ['r8q3', 'between 5,000 and 7,000', false],
+    ['r8q3', '6,000 or 60,000', false],
+    ['r4q2', 'three or four', false],
+    ['r4q2', '2 or 3', false],
+    ['r8q4', '1996 or 1997', false]
   ],
   'an idiom counts in any wording of its meaning': [
     ['r6q1', 'it costs an arm and a leg', true],
@@ -293,6 +305,14 @@ ok('a negation in the other clause does not spoil a good answer',
   M.mark(byId.r6q1, 'Not expensive, it costs a fortune').ok && M.mark(byId.r6q2, 'Not happy, he is depressed').ok &&
   !M.mark(byId.r6q1, 'not expensive').ok,
   'the clause that answers still counts');
+ok('a number question takes one number, not two',
+  M.mark(byId.r8q3, '6,000 and 60,000').ok === false &&
+  M.mark(byId.r8q3, '600, 6,000 or 60,000').ok === false &&
+  M.mark(byId.r8q3, '6,000').ok && M.mark(byId.r8q3, '6,000, i.e. 6000').ok,
+  'the options echoed back do not count; the one number does');
+ok('the number questions are the only place two numbers matter',
+  scored.filter((q) => q.kind === 'number').map((q) => q.id).join(',') === 'r4q2,r8q3,r8q4',
+  scored.filter((q) => q.kind === 'number').map((q) => q.id).join(','));
 ok('a number counts unless the clause it sits in negates it',
   M.mark(byId.r8q3, '6,000, not 600').ok && !M.mark(byId.r8q3, 'not 6000').ok,
   '6,000, not 600 yes; not 6,000 no');
