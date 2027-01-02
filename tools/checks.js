@@ -173,6 +173,7 @@ const badAccept = [];
 const badReject = [];
 const noRejects = [];
 scored.forEach((q) => {
+  if (q.kind === 'choice') return; // a pick is not a typed answer: checked below
   const counts = [].concat(q.accept || [], q.samples || []);
   if (!counts.length) noCounts.push(q.id);
   counts.forEach((s) => { if (!M.mark(q, s).ok) badAccept.push(q.id + ' ' + JSON.stringify(s)); });
@@ -188,24 +189,16 @@ ok('every scored question names at least two answers that must not count', noRej
 // what it says changes everything. [question, typed, should count]
 const cases = {
   'capitals, accents, articles and punctuation are ignored': [
-    ['r5q3', 'Antoine de Saint-Exupéry', true],
-    ['r5q4', 'García Márquez', true],
     ['r5q2', 'Mary-Ann Evans', true],
     ['r4q1', 'the Blue Whale', true],
-    ['r4q5', 'A bat.', true],
-    ['r8q2', 'CEYLON tea', true]
   ],
   'singular and plural are the same word': [
-    ['r4q5', 'bats', true],
     ['r4q1', 'blue whales', true],
-    ['r3q5', 'zoonoses', true],
     ['r4q4', 'wandering albatrosses', true],
     ['r7q5', 'Turkish liras', true]
   ],
   'a spelling slip still counts': [
     ['r1q1', 'Bulgeria', true],
-    ['r3q2', 'Anopholes', true],
-    ['r7q1', 'Bosphorous', true],
     ['r7q4', 'Galatasary', true],
     ['r5q1', 'Agatha Christy', true],
     ['r8q1', 'Sri Jayawardenapura Kotte', true]
@@ -216,32 +209,20 @@ const cases = {
     ['r1q4', 'Burnham', true],
     ['r3q3', 'Fleming', true],
     ['r5q2', 'Evans', true],
-    ['r5q3', 'Exupery', true],
-    ['r2q5', '6 min', true],
     ['r7q5', 'TRY', true]
   ],
   'numbers written as words or digits count': [
     ['r4q2', 'Three hearts', true],
     ['r4q2', '3', true],
-    ['r8q3', 'six thousand', true],
-    ['r8q3', 'about 5,879', true],
     ['r8q4', 'in 1996', true],
-    ['r2q5', 'six minutes 22 seconds', true],
-    ['r8q3', '6 thousand', true],
-    ['r8q3', '6,000, i.e. 6000', true],
-    ['r4q2', '3 hearts', true]
+    ['r4q2', '3 hearts', true],
   ],
   'two different numbers are not an answer': [
-    ['r8q3', '6,000 and 60,000', false],
-    ['r8q3', '600, 6,000 or 60,000', false],
-    ['r8q3', 'between 5,000 and 7,000', false],
-    ['r8q3', '6,000 or 60,000', false],
     ['r4q2', 'three or four', false],
     ['r4q2', '2 or 3', false],
     ['r8q4', '1996 or 1997', false],
-    ['r8q3', '6,000, or 60,000', false],
     ['r8q4', '1996, or 1997', false],
-    ['r8q3', '6,000. Actually 600.', false]
+    ['r8q4', '1996, or 1997', false]
   ],
   'an idiom counts in any wording of its meaning': [
     ['r6q1', 'it costs an arm and a leg', true],
@@ -262,7 +243,6 @@ const cases = {
     ['r2q1', 'Austria', false],
     ['r4q1', 'sperm whale', false],
     ['r7q2', 'crescent and star on green', false],
-    ['r2q5', 'six hours', false],
     ['r5q2', 'George Eliot', false],
     ['r6q1', 'cheap', false],
     ['r6q2', 'happy', false],
@@ -270,7 +250,6 @@ const cases = {
     ['r6q4', 'eat apples', false],
     ['r6q5', 'talk about cats', false],
     ['r4q2', 'four', false],
-    ['r8q3', '600', false],
     ['r3q4', 'how fast it spreads', false]
   ]
 };
@@ -308,25 +287,42 @@ ok('a negation in the other clause does not spoil a good answer',
   M.mark(byId.r6q1, 'Not expensive, it costs a fortune').ok && M.mark(byId.r6q2, 'Not happy, he is depressed').ok &&
   !M.mark(byId.r6q1, 'not expensive').ok,
   'the clause that answers still counts');
+const NUMQ = { kind: 'number', number: 6000, tolerance: 0, percent: 5 };
 ok('a number question takes one number, not two',
-  M.mark(byId.r8q3, '6,000 and 60,000').ok === false &&
-  M.mark(byId.r8q3, '600, 6,000 or 60,000').ok === false &&
-  M.mark(byId.r8q3, '6,000').ok && M.mark(byId.r8q3, '6,000, i.e. 6000').ok,
+  M.mark(NUMQ, '6,000 and 60,000').ok === false &&
+  M.mark(NUMQ, '600, 6,000 or 60,000').ok === false &&
+  M.mark(NUMQ, '6,000').ok && M.mark(NUMQ, '6,000, i.e. 6000').ok,
   'the options echoed back do not count; the one number does');
 const numberQs = scored.concat(Q.tiebreaks || []).filter((q) => q.kind === 'number');
 const printedRefused = numberQs.filter((q) => !M.mark(q, q.a).ok);
 ok('every number question accepts its own printed answer', printedRefused.length === 0,
   printedRefused.map((q) => q.id + ' ' + JSON.stringify(q.a) + ' ' + M.mark(q, q.a).how).join(' | ') || numberQs.map((q) => q.id).join(', '));
 ok('the number questions are the only place two numbers matter',
-  numberQs.map((q) => q.id).join(',') === 'r4q2,r8q3,r8q4,t1,t2,t3',
+  numberQs.map((q) => q.id).join(',') === 'r4q2,r8q4,t1,t2,t3',
   numberQs.map((q) => q.id).join(','));
 const t3 = (Q.tiebreaks || []).find((q) => q.id === 't3');
 ok('a decimal point survives into the number',
   !!t3 && M.mark(t3, '19.8 million').ok && M.mark(t3, '19,800,000').ok && !M.mark(t3, '19 8 million').ok,
   t3 ? M.mark(t3, '19.8 million').how : 'no t3');
 ok('a number counts unless the clause it sits in negates it',
-  M.mark(byId.r8q3, '6,000, not 600').ok && !M.mark(byId.r8q3, 'not 6000').ok,
+  M.mark(NUMQ, '6,000, not 600').ok && !M.mark(NUMQ, 'not 6000').ok,
   '6,000, not 600 yes; not 6,000 no');
+const choiceQs = scored.filter((q) => q.kind === 'choice');
+const choiceFaults = choiceQs.filter((q) => {
+  if (!Array.isArray(q.choices) || q.choices.length < 2) return true;
+  if (typeof q.answer !== 'number' || q.answer < 0 || q.answer >= q.choices.length) return true;
+  if (!q.why || !q.a) return true;
+  if (!M.mark(q, q.answer).ok) return true;
+  return q.choices.some((c, i) => i !== q.answer && M.mark(q, i).ok);
+});
+ok('every choice question has options, one right answer and a reason', choiceFaults.length === 0,
+  choiceFaults.map((q) => q.id).join(', ') || choiceQs.length + ' questions');
+ok('a choice question refuses an option it does not have',
+  choiceQs.length > 0 && !M.mark(choiceQs[0], -1).ok && !M.mark(choiceQs[0], 9).ok && !M.mark(choiceQs[0], 'x').ok,
+  choiceQs.length ? M.mark(choiceQs[0], 9).how : 'no choice questions');
+ok('a choice question is answered by its position, not its words',
+  choiceQs.length > 0 && M.mark(choiceQs[0], choiceQs[0].answer).ok && !M.mark(choiceQs[0], String(choiceQs[0].choices[choiceQs[0].answer])).ok,
+  choiceQs.length ? choiceQs[0].id : 'no choice questions');
 ok('an answer that negates counts where the phrase negates',
   M.mark(byId.r6q3, "he didn't turn up").ok && M.mark(byId.r6q3, 'did not turn up').ok &&
   !M.mark(byId.r6q1, 'not expensive').ok,
@@ -342,7 +338,10 @@ ok('a sentence that names the winner the wrong way round does not count',
 const answers = read('answers.html');
 const rejectLines = (answers.match(/Does not count:/g) || []).length;
 ok('the check page shows what does not count', rejectLines === scored.filter((q) => q.rejects).length, rejectLines + ' of ' + scored.length + ' questions');
-ok('the check page shows what counts', (answers.match(/Counts: |Must mention: |Counts anywhere in the answer: /g) || []).length >= scored.length, 'every question');
+const typedQs = scored.filter((q) => q.kind !== 'choice');
+ok('the check page shows what counts', (answers.match(/Counts: |Must mention: |Counts anywhere in the answer: /g) || []).length >= typedQs.length, typedQs.length + ' typed questions');
+const pickLines = (answers.match(/Picked from:/g) || []).length;
+ok('the check page lists the options for a picked question', pickLines === choiceQs.length, pickLines + ' of ' + choiceQs.length);
 ok('the check page says how the marking forgives spelling', /One letter out counts as that word/.test(answers), 'explained at the top');
 
 console.log('\n' + passes + ' passed, ' + failures + ' failed');

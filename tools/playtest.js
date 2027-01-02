@@ -100,6 +100,36 @@
     check(card.querySelector('.play-n').textContent === '2', 'the running total counts round 2 too', card.querySelector('.play-n').textContent);
     check(document.querySelector('#r2 .round-score').textContent === '1 of 5', 'round 2 has its own score', document.querySelector('#r2 .round-score').textContent);
 
+    /* A question with options is picked, not typed. */
+    var cli0 = document.querySelector('li[data-q="r3q2"]');
+    var cg = cli0.querySelector('.mc');
+    check(!!cg && cg.getAttribute('role') === 'radiogroup', 'a question with options is a radio group');
+    var opts = cg.querySelectorAll('.mc-opt');
+    check(opts.length === 4, 'it shows four options', String(opts.length));
+    check(cg.querySelectorAll('input[type="radio"]').length === 4, 'the options are real radios');
+    check(!cli0.querySelector('.ans-input'), 'a picked question has no text field');
+    var go3 = document.querySelector('#r3 .round-go');
+    check(go3.disabled, 'round 3 is off until something is picked');
+    var wrongPick = opts[2].querySelector('input');
+    wrongPick.checked = true;
+    wrongPick.dispatchEvent(new Event('change', { bubbles: true }));
+    check(opts[2].classList.contains('is-picked'), 'a pick shows as picked');
+    check(!go3.disabled, 'a pick turns the round button on');
+    var rightPick = opts[0].querySelector('input');
+    rightPick.checked = true;
+    rightPick.dispatchEvent(new Event('change', { bubbles: true }));
+    check(opts[0].classList.contains('is-picked') && !opts[2].classList.contains('is-picked'), 'a pick can be changed before marking');
+    go3.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    check(cli0.classList.contains('is-right'), 'the right pick is marked right');
+    check(!!cli0.querySelector('.mc-opt.is-answer'), 'the right option is marked as the answer');
+    check(!cli0.querySelector('.mc-opt.is-miss'), 'a right pick has no cross');
+    check(/^Right\. /.test(cli0.querySelector('.ans-mark').textContent), 'a right pick says Right and then the explanation', cli0.querySelector('.ans-mark').textContent);
+    check(cli0.querySelector('.ans-mark').textContent.indexOf(Q.rounds[2].questions[1].a) === -1, 'a right pick does not repeat the answer the gold row shows');
+    check(cli0.querySelectorAll('input[type="radio"]')[0].disabled, 'the options lock once marked');
+    var keptChoice = JSON.parse(localStorage.getItem('nickquiz:' + Q.slug + ':answers'));
+    check(keptChoice.r3q2 && keptChoice.r3q2.pick === 0 && keptChoice.r3q2.ok === true, 'the pick is kept with its position', JSON.stringify(keptChoice.r3q2));
+    check(keptChoice.r3q3 && keptChoice.r3q3.blank === true, 'a picked question left blank is kept as a blank');
+
     /* The idioms take a wording of the meaning, and a pen name is not the name. */
     check(M.mark(Q.rounds[5].questions[0], 'it cost an arm and a leg').ok, 'an idiom counts in another wording');
     check(!M.mark(Q.rounds[4].questions[1], 'George Eliot').ok, 'the pen name does not count for the real one');
