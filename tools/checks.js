@@ -229,7 +229,8 @@ const cases = {
     ['r2q5', 'six minutes 22 seconds', true],
     ['r8q3', '6 thousand', true],
     ['r8q3', '6,000, i.e. 6000', true],
-    ['r4q2', '3 hearts', true]
+    ['r4q2', '3 hearts', true],
+    ['r8q3', '6,000, and the 2011 count found 5,879', true]
   ],
   'two different numbers are not an answer': [
     ['r8q3', '6,000 and 60,000', false],
@@ -241,7 +242,10 @@ const cases = {
     ['r8q4', '1996 or 1997', false],
     ['r8q3', '6,000, or 60,000', false],
     ['r8q4', '1996, or 1997', false],
-    ['r8q3', '6,000. Actually 600.', false]
+    ['r8q3', '6,000. Actually 600.', false],
+    ['r8q3', '6,000, but actually 60,000', false],
+    ['r8q3', '6,000, sorry, 600', false],
+    ['r8q4', '1996, or 1997', false]
   ],
   'an idiom counts in any wording of its meaning': [
     ['r6q1', 'it costs an arm and a leg', true],
