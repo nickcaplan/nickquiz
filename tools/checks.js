@@ -160,5 +160,120 @@ ok('dark by default', /color-scheme:\s*dark|--bg:\s*#0/.test(css), 'dark palette
 ok('reveal buttons wired', js.includes('reveal-round'), 'app.js');
 ok('chip spy wired', js.includes('aria-current'), 'app.js');
 
+// --- marking: every accepted answer counts, every rejected one does not ---
+// The rules live in assets/marking.js, so they are tested here rather than in the
+// browser: one run covers all forty questions and every case in the data file.
+const M = require('../assets/marking.js');
+const scored = [].concat(...Q.rounds.map((r) => r.questions));
+const byId = {};
+scored.forEach((q) => { byId[q.id] = q; });
+
+const noCounts = [];
+const badAccept = [];
+const badReject = [];
+const noRejects = [];
+scored.forEach((q) => {
+  const counts = [].concat(q.accept || [], q.samples || []);
+  if (!counts.length) noCounts.push(q.id);
+  counts.forEach((s) => { if (!M.mark(q, s).ok) badAccept.push(q.id + ' ' + JSON.stringify(s)); });
+  (q.rejects || []).forEach((s) => { if (M.mark(q, s).ok) badReject.push(q.id + ' ' + JSON.stringify(s)); });
+  if ((q.rejects || []).length < 2) noRejects.push(q.id);
+});
+ok('every scored question says what counts', noCounts.length === 0, noCounts.join(', ') || scored.length + ' questions');
+ok('every accepted answer counts', badAccept.length === 0, badAccept.join(' | ') || 'all of them');
+ok('every rejected answer is turned away', badReject.length === 0, badReject.join(' | ') || 'all of them');
+ok('every scored question names at least two answers that must not count', noRejects.length === 0, noRejects.join(', ') || scored.length + ' questions');
+
+// The forgiveness the marking is for: how an answer is written changes nothing,
+// what it says changes everything. [question, typed, should count]
+const cases = {
+  'capitals, accents, articles and punctuation are ignored': [
+    ['r5q3', 'Antoine de Saint-Exupéry', true],
+    ['r5q4', 'García Márquez', true],
+    ['r5q2', 'Mary-Ann Evans', true],
+    ['r4q1', 'the Blue Whale', true],
+    ['r4q5', 'A bat.', true],
+    ['r8q2', 'CEYLON tea', true]
+  ],
+  'singular and plural are the same word': [
+    ['r4q5', 'bats', true],
+    ['r4q1', 'blue whales', true],
+    ['r3q5', 'zoonoses', true],
+    ['r4q4', 'wandering albatrosses', true],
+    ['r7q5', 'Turkish liras', true]
+  ],
+  'a spelling slip still counts': [
+    ['r1q1', 'Bulgeria', true],
+    ['r3q2', 'Anopholes', true],
+    ['r7q1', 'Bosphorous', true],
+    ['r7q4', 'Galatasary', true],
+    ['r5q1', 'Agatha Christy', true],
+    ['r8q1', 'Sri Jayawardenapura Kotte', true]
+  ],
+  'short forms, first names and surnames count': [
+    ['r1q2', 'Artemis 2', true],
+    ['r1q2', 'Artemis two', true],
+    ['r1q4', 'Burnham', true],
+    ['r3q3', 'Fleming', true],
+    ['r5q2', 'Evans', true],
+    ['r5q3', 'Exupery', true],
+    ['r2q5', '6 min', true],
+    ['r7q5', 'TRY', true]
+  ],
+  'numbers written as words or digits count': [
+    ['r4q2', 'Three hearts', true],
+    ['r4q2', '3', true],
+    ['r8q3', 'six thousand', true],
+    ['r8q3', 'about 5,879', true],
+    ['r8q4', 'in 1996', true],
+    ['r2q5', 'six minutes 22 seconds', true]
+  ],
+  'an idiom counts in any wording of its meaning': [
+    ['r6q1', 'it costs an arm and a leg', true],
+    ['r6q1', 'very expensive', true],
+    ['r6q1', 'cost the eyes out of your head', true],
+    ['r6q2', 'feeling a bit down', true],
+    ['r6q2', 'he has the blues', true],
+    ['r6q3', "he didn't turn up", true],
+    ['r6q3', 'he stood me up', true],
+    ['r6q4', 'he passed out', true],
+    ['r6q4', 'lost consciousness', true],
+    ['r6q5', 'call a spade a spade', true],
+    ['r6q5', 'tell it like it is', true],
+    ['r6q5', 'call a cat a cat', true]
+  ],
+  'a wrong name, number or meaning never counts': [
+    ['r1q3', 'Argentina', false],
+    ['r2q1', 'Austria', false],
+    ['r4q1', 'sperm whale', false],
+    ['r7q2', 'crescent and star on green', false],
+    ['r2q5', 'six hours', false],
+    ['r5q2', 'George Eliot', false],
+    ['r6q1', 'cheap', false],
+    ['r6q2', 'happy', false],
+    ['r6q3', 'arrive late', false],
+    ['r6q4', 'eat apples', false],
+    ['r6q5', 'talk about cats', false],
+    ['r4q2', 'four', false],
+    ['r8q3', '600', false],
+    ['r3q4', 'how fast it spreads', false]
+  ]
+};
+Object.keys(cases).forEach((name) => {
+  const wrong = cases[name].filter(([id, typed, want]) => {
+    const q = byId[id];
+    if (!q) return true;
+    return M.mark(q, typed).ok !== want;
+  });
+  ok(name, wrong.length === 0, wrong.length ? wrong.map(([id, typed]) => id + ' ' + JSON.stringify(typed)).join(' | ') : cases[name].length + ' cases');
+});
+
+// Nick reads the check page to see the rules, so it has to carry them.
+const answers = read('answers.html');
+const rejectLines = (answers.match(/Does not count:/g) || []).length;
+ok('the check page shows what does not count', rejectLines === scored.filter((q) => q.rejects).length, rejectLines + ' of ' + scored.length + ' questions');
+ok('the check page shows what counts', (answers.match(/Counts: |Must mention: |Counts anywhere in the answer: /g) || []).length >= scored.length, 'every question');
+ok('the check page says how the marking forgives spelling', /One letter out counts as that word/.test(answers), 'explained at the top');
+
 console.log('\n' + passes + ' passed, ' + failures + ' failed');
 process.exit(failures ? 1 : 0);
