@@ -520,17 +520,21 @@ html[data-view="questions"] .sheet { display: none !important; }
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
-.play-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.play-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px; }
 .play-who { margin: 0; color: var(--ink-dim); font-size: 0.95rem; }
 .play-who b { color: var(--ink); font-weight: 600; }
 .play-score { margin: 0; font-family: var(--font-display); font-size: 1.35rem; color: var(--ink); white-space: nowrap; }
 .play-reset { min-height: 44px; padding: 8px 12px; font: inherit; font-size: 0.85rem; color: var(--ink-quiet); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
 .play-reset:hover { color: var(--ink); border-color: var(--accent); }
 .play-note { margin: 2px 0 0; color: var(--ink-quiet); font-size: 0.85rem; }
+.play-note:empty { display: none; }
 .play-links { margin: 6px 0 0; font-size: 0.85rem; }
 .play-card.is-complete { border-bottom-color: var(--accent); }
 
-.ans { display: flex; gap: 8px; margin: 8px 0 0; }
+.ans { display: flex; gap: 8px; margin: 8px 0 0; min-width: 0; }
+/* A question row can hold an input and a button; without this the row's
+   min-content width pushes the page sideways at 320 and at large text. */
+li[data-q] { min-width: 0; }
 .ans-input {
   flex: 1 1 auto; min-width: 0; min-height: 44px;
   padding: 10px 12px; font: inherit; color: var(--ink);
