@@ -100,7 +100,7 @@ ok('no counts in the page or link metadata',
   'description and og:description carry no totals');
 ok('maker mark sits in the masthead', /<header class="masthead">[\s\S]{0,900}class="quiz-mark"[\s\S]{0,400}nick-128\.jpg/.test(html), "masthead mark is Nick's photo");
 ok('one combined title in the masthead',
-  /<h1 class="title">New Year's Eve Quiz <span class="title-year">2026<\/span><\/h1>/.test(html) && !/class="eyebrow"/.test(html),
+  /<h1 class="title">New Year's Quiz <span class="title-year">2026<\/span><\/h1>/.test(html) && !/class="eyebrow"/.test(html),
   'the title carries the season, the quiz and the year; no separate eyebrow');
 const markBlock = (html.match(/<a class="quiz-mark"[\s\S]*?<\/a>/) || [''])[0];
 ok('answers are off by default', /<html[^>]*data-view="questions"/.test(html), 'the homepage shows the questions, not the answers');
