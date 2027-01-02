@@ -1,6 +1,6 @@
 window.QUIZ = {
   "slug": "nye-2026",
-  "title": "Nick's 2026 NYE Quiz",
+  "title": "Nick's 2026 New Year Quiz",
   "year": "2026",
   "eyebrow": "New Year 2026",
   "headline": "New Year's Quiz",
