@@ -71,6 +71,15 @@
     check(round2.classList.contains('is-right'), 'round 2 is marked like every other round');
     check(card.querySelector('.play-n').textContent === '3', 'the score counts round 2 too');
 
+    /* How an answer is written does not change whether it counts; what it says does. */
+    var typo = answer('r3q2', 'Anopholes mosquito');
+    check(typo.classList.contains('is-right'), 'a spelling slip counts', typo.querySelector('.ans-mark').textContent);
+    var idiom = answer('r6q1', 'it cost an arm and a leg');
+    check(idiom.classList.contains('is-right'), 'an idiom counts in another wording');
+    var penName = answer('r5q2', 'George Eliot');
+    check(penName.classList.contains('is-wrong'), 'the pen name does not count for the real one');
+    check(card.querySelector('.play-n').textContent === '5', 'the score follows the marking', card.querySelector('.play-n').textContent);
+
     var r1 = document.querySelector('#r1 .round-score');
     check(r1 && /1 of 5 right/.test(r1.textContent), 'the round shows its own subtotal', r1 && r1.textContent);
 
