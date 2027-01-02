@@ -74,9 +74,29 @@
     check(/Right/.test(again), 'a kept answer shows its mark on load', again);
 
     check(document.getElementById('tiebreaks').hidden && document.getElementById('spares').hidden, 'tie-breakers and spares are left to the quizmaster');
+
     check(!!document.querySelector('.play-reset'), 'there is a way to start again');
   } catch (err) {
     fail('test crashed', err && err.message);
   }
-  done();
+
+  /* Nothing may push the page sideways: at 320, and at 390 with the text at
+     200% (the 195px proxy this repository already uses). These load a frame, so
+     they finish the run themselves. */
+  function frameOverflow(width, label, next) {
+    var f = document.createElement('iframe');
+    f.style.cssText = 'position:absolute;left:-9999px;top:0;width:' + width + 'px;height:800px;border:0';
+    f.src = 'index.html';
+    f.onload = function () {
+      var d = f.contentDocument;
+      var sw = d.documentElement.scrollWidth, cw = d.documentElement.clientWidth;
+      check(sw <= cw + 1, 'no sideways scroll ' + label, sw + ' of ' + cw);
+      f.remove();
+      next();
+    };
+    document.body.appendChild(f);
+  }
+  frameOverflow(320, 'at 320', function () {
+    frameOverflow(195, 'at 390 with 200% text', done);
+  });
 })();
