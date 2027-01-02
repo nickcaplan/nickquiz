@@ -310,9 +310,17 @@ ok('a number question takes one number, not two',
   M.mark(byId.r8q3, '600, 6,000 or 60,000').ok === false &&
   M.mark(byId.r8q3, '6,000').ok && M.mark(byId.r8q3, '6,000, i.e. 6000').ok,
   'the options echoed back do not count; the one number does');
+const numberQs = scored.concat(Q.tiebreaks || []).filter((q) => q.kind === 'number');
+const printedRefused = numberQs.filter((q) => !M.mark(q, q.a).ok);
+ok('every number question accepts its own printed answer', printedRefused.length === 0,
+  printedRefused.map((q) => q.id + ' ' + JSON.stringify(q.a) + ' ' + M.mark(q, q.a).how).join(' | ') || numberQs.map((q) => q.id).join(', '));
 ok('the number questions are the only place two numbers matter',
-  scored.filter((q) => q.kind === 'number').map((q) => q.id).join(',') === 'r4q2,r8q3,r8q4',
-  scored.filter((q) => q.kind === 'number').map((q) => q.id).join(','));
+  numberQs.map((q) => q.id).join(',') === 'r4q2,r8q3,r8q4,t1,t2,t3',
+  numberQs.map((q) => q.id).join(','));
+const t3 = (Q.tiebreaks || []).find((q) => q.id === 't3');
+ok('a decimal point survives into the number',
+  !!t3 && M.mark(t3, '19.8 million').ok && M.mark(t3, '19,800,000').ok && !M.mark(t3, '19 8 million').ok,
+  t3 ? M.mark(t3, '19.8 million').how : 'no t3');
 ok('a number counts unless the clause it sits in negates it',
   M.mark(byId.r8q3, '6,000, not 600').ok && !M.mark(byId.r8q3, 'not 6000').ok,
   '6,000, not 600 yes; not 6,000 no');
