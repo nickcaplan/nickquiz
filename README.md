@@ -59,13 +59,26 @@ Marking rules live with the question:
 
 | Field | Meaning |
 | --- | --- |
-| `accept` | Answers that count, matched ignoring case, accents and punctuation. |
+| `accept` | Answers that count, matched ignoring case, accents, punctuation, articles, plurals and one-letter slips. |
 | `keyword` | `true` means the answer may appear anywhere in what the player typed. |
 | `kind: 'number'`, `number`, `tolerance` or `percent` | A number question: counts within the tolerance. Words count too ("six thousand"). |
 | `all` | Every group needs one hit, for answers that are a phrase rather than a name. |
+| `veto` | Words that rule an answer out whatever else it says: "sperm whale" is not the blue whale. |
+| `samples` | Answers that must count, where a list of them is clearer than an `accept` run: the phrases for an `all` question, the forms of a number. |
+| `rejects` | Answers that must not count. Every question names at least two. |
 
-`answers.html` lists all of it, question by question, with a box that marks what
-you type, so the rules can be read and tested before the quiz goes out.
+How the matching forgives: capitals, accents, punctuation and the little words
+(the, a, an) are ignored; singular and plural are the same word; a word with one
+letter missing, added or swapped counts as that word from five letters up
+("Anopholes", "Bulgeria"); a longer form of a word counts ("infected" for
+"infect"); "didn't" is read as "did not". A different name, place, number or
+meaning never counts, and `veto` words turn an answer away however it is worded.
+`tools/checks.js` runs every `accept`, `sample` and `rejects` entry through the
+marking, so the data cannot promise a case the code refuses.
+
+`answers.html` lists all of it, question by question: what counts, what does not,
+and a box that marks what you type, so the rules can be read and tested before the
+quiz goes out.
 
 ## Checks
 
@@ -75,7 +88,7 @@ Run before pushing, and on every pull request:
 node build.js && git diff --exit-code -- index.html   # the page matches its data
 node tools/checks.js                                  # content, markup, assets, wording
 sh tools/selftest.sh                                  # reveal, jump offset, contrast at 390 and 1280
-sh tools/playtest.sh                                  # answering, marking, the score, the pending round
+sh tools/playtest.sh                                  # answering, marking, the score, the round subtotals
 ```
 
 `.github/workflows/checks.yml` runs all three. `.github/workflows/verdict-gate.yml`
