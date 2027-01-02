@@ -15,6 +15,13 @@
   'use strict';
 
   var ARTICLES = { the: 1, a: 1, an: 1 };
+  /* Words that turn an answer into its opposite: "not Spain" is not Spain. */
+  var NEGATIONS = { not: 1, never: 1, no: 1, none: 1, nothing: 1, nobody: 1, neither: 1, nor: 1, cannot: 1 };
+
+  function hasNegation(toks) {
+    for (var i = 0; i < toks.length; i++) { if (NEGATIONS[toks[i]]) return true; }
+    return false;
+  }
 
   /* Lower case, no accents, no punctuation, single spaces. */
   function normalise(value) {
@@ -161,6 +168,8 @@
     if (!given) return { ok: false, how: 'empty' };
 
     if (q.kind === 'number') {
+      /* "not 6,000" is not the answer. */
+      if (hasNegation(tokens(given))) return { ok: false, how: 'negated' };
       var n = parseNumber(given);
       if (n === null) return { ok: false, how: 'not a number' };
       var target = q.number;
@@ -170,6 +179,10 @@
     }
 
     var toks = tokens(given);
+    /* "not Spain" and "never expensive" say the opposite of the answer, so an
+       answer that negates only counts when the accepted phrase negates too
+       ("he didn't turn up" is the answer to poser un lapin, and keeps working). */
+    var negated = hasNegation(toks);
 
     /* Words that rule an answer out, whatever else it says: a sperm whale is
        not the blue whale, and six hours is not six minutes. */
@@ -181,6 +194,7 @@
     /* Groups: every group needs one hit. Used for answers that are a phrase
        rather than a name, so "number of people each case infects" counts. */
     if (q.all && q.all.length) {
+      if (negated) return { ok: false, how: 'negated' };
       for (var g = 0; g < q.all.length; g++) {
         var group = q.all[g];
         var hit = false;
@@ -196,6 +210,7 @@
     for (var k = 0; k < accept.length; k++) {
       var want = tokens(accept[k]);
       if (!want.length) continue;
+      if (hasNegation(want) !== negated) continue;
       if (q.keyword) {
         if (hasRun(toks, want)) return { ok: true, how: 'contains "' + accept[k] + '"' };
       } else if (toks.length === want.length) {
