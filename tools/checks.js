@@ -284,6 +284,18 @@ scored.forEach((q) => {
 });
 ok('a negated answer never counts', negFail.length === 0, negFail.slice(0, 5).join(' | ') || 'all forty questions');
 ok('the plain answer still counts', negKept.length === 0, negKept.join(' | ') || 'all forty questions');
+ok('a negation only reaches its own clause',
+  M.mark(byId.r1q3, 'Not Argentina, Spain').ok && M.mark(byId.r1q3, 'Spain, not Argentina').ok &&
+  !M.mark(byId.r1q3, 'not Spain').ok && !M.mark(byId.r1q3, "it isn't Spain").ok &&
+  !M.mark(byId.r1q3, 'Spain is not the winner').ok,
+  'Not Argentina, Spain counts; not Spain does not');
+ok('a negation in the other clause does not spoil a good answer',
+  M.mark(byId.r6q1, 'Not expensive, it costs a fortune').ok && M.mark(byId.r6q2, 'Not happy, he is depressed').ok &&
+  !M.mark(byId.r6q1, 'not expensive').ok,
+  'the clause that answers still counts');
+ok('a number counts unless the clause it sits in negates it',
+  M.mark(byId.r8q3, '6,000, not 600').ok && !M.mark(byId.r8q3, 'not 6000').ok,
+  '6,000, not 600 yes; not 6,000 no');
 ok('an answer that negates counts where the phrase negates',
   M.mark(byId.r6q3, "he didn't turn up").ok && M.mark(byId.r6q3, 'did not turn up').ok &&
   !M.mark(byId.r6q1, 'not expensive').ok,
