@@ -133,8 +133,9 @@
         mark.textContent = '';
         mark.className = 'ans-mark';
         li.classList.remove('is-right', 'is-wrong');
-        if (!a) { input.disabled = false; return; }
+        if (!a) { input.disabled = false; input.placeholder = 'Your answer'; return; }
         input.value = a.raw || '';
+        input.placeholder = '';
         input.disabled = true;
         if (a.blank) {
           mark.classList.add('is-blank');
