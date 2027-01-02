@@ -1,10 +1,22 @@
 /* Marking: one place that decides whether a typed answer counts.
    Used by the play view on the quiz page and by the answer-check page, so the
-   two can never disagree about what counts. Plain script, no build step. */
+   two can never disagree about what counts. Plain script, no build step.
+
+   It is deliberately forgiving about how an answer is written and strict about
+   what it says:
+   - case, accents, punctuation and articles are ignored ("the Blue Whale");
+   - singular and plural are the same word ("bat" / "bats");
+   - a word with a letter missing, added or swapped counts as that word
+     ("Anopholes", "Bulgeria"), but only for words of five letters or more;
+   - a longer form of a word counts ("infected" for "infect");
+   - one or two wrong words never count, and a question may name words that
+     rule an answer out ("sperm whale" for the blue whale). */
 (function () {
   'use strict';
 
-  /* Lower case, no accents, no punctuation, single spaces, no leading "the". */
+  var ARTICLES = { the: 1, a: 1, an: 1 };
+
+  /* Lower case, no accents, no punctuation, single spaces. */
   function normalise(value) {
     var s = String(value == null ? '' : value);
     s = s.replace(/[\u00C0-\u024F]/g, function (ch) {
@@ -13,24 +25,78 @@
     });
     s = s.toLowerCase();
     s = s.replace(/&/g, ' and ');
+    /* "didn't turn up" is "did not turn up": contractions are spelled out so an
+       answer written either way is the same answer. */
+    s = s.replace(/n['\u2019]t\b/g, ' not');
     s = s.replace(/[^a-z0-9\s]/g, ' ');
     s = s.replace(/\s+/g, ' ').trim();
-    s = s.replace(/^the /, '');
     return s;
   }
 
-  function tokens(s) {
-    return normalise(s).split(' ').filter(Boolean);
+  /* Words, with articles dropped from anywhere in the phrase: "the blue whale"
+     and "blue whale" are the same answer, and so are "call a cat a cat" and
+     "call cat cat". */
+  function tokens(value) {
+    return normalise(value).split(' ').filter(function (w) { return w && !ARTICLES[w]; });
+  }
+
+  /* Levenshtein with adjacent swaps counted as one edit, giving up once the
+     distance passes `max`. */
+  function distance(a, b, max) {
+    if (a === b) return 0;
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev2 = null, prev = [], cur;
+    for (var j = 0; j <= b.length; j++) prev[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      cur = [i];
+      var best = i;
+      for (var k = 1; k <= b.length; k++) {
+        var cost = a.charAt(i - 1) === b.charAt(k - 1) ? 0 : 1;
+        var v = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + cost);
+        if (i > 1 && k > 1 && a.charAt(i - 1) === b.charAt(k - 2) && a.charAt(i - 2) === b.charAt(k - 1)) {
+          v = Math.min(v, prev2[k - 2] + 1);
+        }
+        cur[k] = v;
+        if (v < best) best = v;
+      }
+      if (best > max) return max + 1;
+      prev2 = prev;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  function singular(word) {
+    if (word.length > 4 && /ies$/.test(word)) return word.slice(0, -3) + 'y';
+    if (word.length > 4 && /(ches|shes|sses|xes|zes)$/.test(word)) return word.slice(0, -2);
+    if (word.length > 3 && /s$/.test(word) && !/ss$/.test(word)) return word.slice(0, -1);
+    return word;
+  }
+
+  /* Is the typed word the same word as the accepted one, allowing for plurals,
+     a longer form of the same word, and a single spelling slip? */
+  function sameWord(a, b) {
+    if (a === b) return true;
+    if (singular(a) === singular(b)) return true;
+    var short = a.length <= b.length ? a : b;
+    var long = a.length <= b.length ? b : a;
+    /* "infected" for "infect", "spreading" for "spread" - but never for words
+       of four letters or fewer, where "start" would swallow "star". */
+    if (short.length >= 5 && long.indexOf(short) === 0 && long.length - short.length <= 3) return true;
+    /* One slip of the finger: a letter missing, added or swapped. Five letters
+       or more, so "bat" is not "bad" and "lira" is not "lire". */
+    if (short.length >= 5) return distance(a, b, short.length >= 10 ? 2 : 1) <= (short.length >= 10 ? 2 : 1);
+    return false;
   }
 
   /* A whole-word run of tokens inside the answer, so "spain" matches
      "spain beating argentina" but "anne" does not match "annette". */
   function hasRun(haystackTokens, needleTokens) {
-    if (!needleTokens.length) return false;
+    if (!needleTokens.length || needleTokens.length > haystackTokens.length) return false;
     for (var i = 0; i + needleTokens.length <= haystackTokens.length; i++) {
       var hit = true;
       for (var j = 0; j < needleTokens.length; j++) {
-        if (haystackTokens[i + j] !== needleTokens[j]) { hit = false; break; }
+        if (!sameWord(haystackTokens[i + j], needleTokens[j])) { hit = false; break; }
       }
       if (hit) return true;
     }
@@ -75,7 +141,16 @@
       return n;
     }
     var plain = s.replace(/[^a-z\s-]/g, '');
-    return wordsToNumber(plain);
+    var whole = wordsToNumber(plain);
+    if (whole !== null) return whole;
+    /* "three hearts" and "about six thousand elephants": the number is the run
+       of number words at the front, and the rest is the thing counted. */
+    var parts = plain.split(/[\s-]+/).filter(Boolean);
+    for (var i = parts.length - 1; i >= 1; i--) {
+      var head = wordsToNumber(parts.slice(0, i).join(' '));
+      if (head !== null) return head;
+    }
+    return null;
   }
 
   /* q: the question record. value: what the player typed.
@@ -94,10 +169,18 @@
       return { ok: Math.abs(n - target) <= tol, how: 'number ' + n + ' vs ' + target + ' ±' + tol };
     }
 
+    var toks = tokens(given);
+
+    /* Words that rule an answer out, whatever else it says: a sperm whale is
+       not the blue whale, and six hours is not six minutes. */
+    var veto = q.veto || [];
+    for (var v = 0; v < veto.length; v++) {
+      if (hasRun(toks, tokens(veto[v]))) return { ok: false, how: 'ruled out by "' + veto[v] + '"' };
+    }
+
     /* Groups: every group needs one hit. Used for answers that are a phrase
        rather than a name, so "number of people each case infects" counts. */
     if (q.all && q.all.length) {
-      var toks = tokens(given);
       for (var g = 0; g < q.all.length; g++) {
         var group = q.all[g];
         var hit = false;
@@ -109,21 +192,27 @@
       return { ok: true, how: 'all groups present' };
     }
 
-    var answerTokens = tokens(given);
     var accept = q.accept || [];
     for (var k = 0; k < accept.length; k++) {
       var want = tokens(accept[k]);
       if (!want.length) continue;
       if (q.keyword) {
-        if (hasRun(answerTokens, want)) return { ok: true, how: 'contains "' + accept[k] + '"' };
-      } else if (answerTokens.join(' ') === want.join(' ')) {
-        return { ok: true, how: 'equals "' + accept[k] + '"' };
+        if (hasRun(toks, want)) return { ok: true, how: 'contains "' + accept[k] + '"' };
+      } else if (toks.length === want.length) {
+        var same = true;
+        for (var t = 0; t < want.length; t++) {
+          if (!sameWord(toks[t], want[t])) { same = false; break; }
+        }
+        if (same) return { ok: true, how: 'equals "' + accept[k] + '"' };
       }
     }
     return { ok: false, how: 'no match' };
   }
 
-  var api = { mark: mark, normalise: normalise, tokens: tokens, parseNumber: parseNumber };
+  var api = {
+    mark: mark, normalise: normalise, tokens: tokens, parseNumber: parseNumber,
+    sameWord: sameWord, hasRun: hasRun
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.MARKING = api;
 })();
