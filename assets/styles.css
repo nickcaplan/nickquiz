@@ -206,7 +206,7 @@ html:not([data-view="questions"]) .sf-brief { display: none; }
   background: rgba(13, 21, 18, 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
-  padding: 6px 0 8px;
+  padding: 4px 0;
 }
 .chips {
   list-style: none;
@@ -513,23 +513,50 @@ html[data-view="questions"] .sheet { display: none !important; }
 
 /* ---------- playing: answer, mark, score ---------- */
 
-.play-card {
-  max-width: var(--measure);
-  margin: 0 auto 8px;
-  padding: 14px var(--pad);
+/* The running score, pinned to the bottom of the screen so a player can see
+   their points and their rounds without scrolling back. The body keeps a gap
+   for it, so it never covers an answer, a Count it or the footer. */
+.rail-bar { display: none; }
+html[data-view="questions"] .rail-bar {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background: var(--bg);
   border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
 }
-.play-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px; }
-.play-who { margin: 0; color: var(--ink-dim); font-size: 0.95rem; }
-.play-who b { color: var(--ink); font-weight: 600; }
-.play-score { margin: 0; font-family: var(--font-display); font-size: 1.35rem; color: var(--ink); white-space: nowrap; }
-.play-reset { min-height: 44px; padding: 8px 12px; font: inherit; font-size: 0.85rem; color: var(--ink-quiet); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
-.play-reset:hover { color: var(--ink); border-color: var(--accent); }
-.play-note { margin: 2px 0 0; color: var(--ink-quiet); font-size: 0.85rem; }
-.play-note:empty { display: none; }
-.play-links { margin: 6px 0 0; font-size: 0.85rem; }
-.play-card.is-complete { border-bottom-color: var(--accent); }
+/* Room for the bar, so the footer and the last control scroll clear of it, and
+   jumps or focused fields never land under it. */
+html[data-view="questions"] body { padding-bottom: calc(var(--rail-h, 61px) + env(safe-area-inset-bottom)); }
+html[data-view="questions"] { scroll-padding-bottom: calc(var(--rail-h, 61px) + env(safe-area-inset-bottom)); }
+html[data-view="questions"] .rail-bar.is-hidden { display: none; }
+html.no-js .rail-bar { display: none; }
+html.no-js[data-view="questions"] body { padding-bottom: 0; }
+html.no-js[data-view="questions"] { scroll-padding-bottom: 0; }
+.rail { max-width: var(--measure); margin: 0 auto; padding: 0 var(--pad); display: flex; flex-wrap: wrap; align-items: center; min-height: 44px; color: var(--ink-quiet); }
+.rail > span { font-size: 0.8rem; line-height: 1.3; white-space: normal; overflow: visible; text-overflow: clip; font-variant-numeric: tabular-nums; }
+.rail b { color: var(--ink); font-weight: 600; }
+@media (min-width: 720px) { .rail { max-width: 1080px; } }
+
+/* The end summary: the total once, then every round's own score. */
+.summary { max-width: var(--measure); margin: 36px auto 48px; padding: 24px var(--pad) 0; border-top: 1px solid var(--line); }
+.summary h2 { margin: 0 0 6px; font-size: 1.5rem; }
+.summary-score { margin: 0; font-family: var(--font-display); font-size: 2.4rem; line-height: 1.05; color: var(--ink); }
+.summary-score b { font-weight: 400; }
+.summary-rounds { margin: 6px 0 18px; color: var(--ink-quiet); }
+.summary-rows { list-style: none; margin: 0 0 20px; padding: 0; }
+.summary-rows li { display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
+.summary-rows li:last-child { border-bottom: 1px solid var(--line); }
+.sr-n { color: var(--ink-quiet); font-variant-numeric: tabular-nums; }
+.sr-name { min-width: 0; overflow-wrap: anywhere; }
+.sr-score { color: var(--ink-quiet); white-space: nowrap; }
+.summary-rows li.is-marked .sr-score { color: var(--ink); }
+.summary-reset { min-height: 44px; padding: 8px 12px; font: inherit; font-size: 0.85rem; color: var(--ink-quiet); background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
+.summary-reset:hover { color: var(--ink); border-color: var(--accent); }
+.summary-reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .ans { display: flex; gap: 8px; margin: 8px 0 0; min-width: 0; }
 /* A question row can hold an input and a button; without this the row's
@@ -607,6 +634,29 @@ li.is-wrong .qt { color: var(--ink-quiet); }
 
 /* A mark, and the quiet way to overrule one. */
 .ans-mark.is-blank { color: var(--ink-quiet); }
+
+/* A question with options: four rows, each one a target, letters in a fixed
+   slot so nothing moves when a pick is made or the round is marked. */
+.ans > .mc { flex: 1 1 auto; min-width: 0; }
+.mc { display: grid; gap: 8px; margin: 8px 0 0; }
+.mc-radio { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.mc-opt { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
+.mc-k { flex: 0 0 1.1em; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--ink-quiet); }
+.mc-t { flex: 1 1 auto; min-width: 0; }
+.mc-opt:hover { border-color: var(--accent); }
+.mc-opt:has(.mc-radio:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mc-opt.is-picked { border-color: var(--accent); background: var(--surface); }
+.mc-opt.is-picked .mc-k { color: var(--accent-soft); }
+.mc[data-marked="true"] .mc-opt { cursor: default; }
+.mc[data-marked="true"] .mc-opt:hover { border-color: var(--line-strong); }
+.mc-opt.is-answer { border-color: var(--accent); background: var(--surface); color: var(--ink); font-weight: 600; }
+.mc-opt.is-answer .mc-k { color: var(--accent-soft); }
+.mc-opt.is-answer:hover { border-color: var(--accent); }
+.mc-opt.is-miss { color: var(--ink-quiet); }
+.mc-opt.is-miss .mc-k { color: var(--ink-quiet); }
+.mc-opt.is-quiet { color: var(--ink-quiet); }
+.mc[data-marked="true"] .mc-opt.is-picked:not(.is-answer) { border-color: var(--line-strong); background: var(--surface-2); }
+@media (min-width: 760px) { .mc.is-short { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* The overrule sits on its own line under the mark: a quiet text action, 44px to
    hit, as wide in both states so "Undo" does not shift the row. */
 .count-it { display: flex; min-width: 5.6em; min-height: 44px; align-items: center; padding: 0 10px; margin: 0 0 0 -10px; font: inherit; font-size: 0.85rem; color: var(--ink-dim); background: transparent; border: 0; border-radius: var(--radius); cursor: pointer; }

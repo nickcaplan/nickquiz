@@ -179,34 +179,18 @@ window.QUIZ = {
         },
         {
           "n": 5,
-          "q": "A total solar eclipse crosses southern Spain and North Africa on 2nd August 2027. Roughly how long does totality last at its longest: two, four or six minutes?",
-          "a": "Six minutes, about 6 minutes 22 seconds, near Luxor in Egypt. It is the longest over land this century.",
+          "q": "A total solar eclipse crosses southern Spain and North Africa on 2nd August 2027. Roughly how long does totality last at its longest?",
+          "a": "Six minutes.",
           "id": "r2q5",
-          "keyword": true,
-          "accept": [
-            "six minutes",
-            "6 minutes",
-            "six mins",
-            "6 mins",
-            "six min",
-            "6 min",
-            "six",
-            "6"
+          "kind": "choice",
+          "choices": [
+            "Two minutes",
+            "Four minutes",
+            "Six minutes",
+            "Ten minutes"
           ],
-          "veto": [
-            "hour",
-            "hours",
-            "day",
-            "days"
-          ],
-          "rejects": [
-            "two minutes",
-            "four minutes",
-            "two",
-            "four",
-            "2",
-            "4"
-          ]
+          "answer": 2,
+          "why": "About 6m22s near Luxor, the longest over land this century."
         }
       ]
     },
@@ -239,18 +223,16 @@ window.QUIZ = {
           "n": 2,
           "q": "Which genus of mosquito spreads malaria?",
           "a": "Anopheles.",
-          "keyword": true,
           "id": "r3q2",
-          "accept": [
-            "anopheles",
-            "anopheles mosquito",
-            "anopholes"
+          "kind": "choice",
+          "choices": [
+            "Anopheles",
+            "Aedes",
+            "Culex",
+            "Mansonia"
           ],
-          "rejects": [
-            "aedes",
-            "culex",
-            "tiger mosquito"
-          ]
+          "answer": 0,
+          "why": "Aedes carries yellow fever, dengue and Zika; Culex carries West Nile; Mansonia carries filariasis. Only Anopheles carries human malaria."
         },
         {
           "n": 3,
@@ -318,22 +300,17 @@ window.QUIZ = {
         {
           "n": 5,
           "q": "What is an infectious disease called when it passes from animals to humans?",
-          "a": "A zoonosis. Ebola and salmonellosis are both examples.",
-          "keyword": true,
+          "a": "A zoonosis.",
           "id": "r3q5",
-          "accept": [
-            "zoonosis",
-            "zoonotic",
-            "zoonoses",
-            "zoonotic disease"
+          "kind": "choice",
+          "choices": [
+            "A vector",
+            "An epidemic",
+            "A zoonosis",
+            "A pandemic"
           ],
-          "rejects": [
-            "epidemic",
-            "pandemic",
-            "endemic",
-            "vector borne",
-            "contagious"
-          ]
+          "answer": 2,
+          "why": "A vector is the carrier, not the disease; an epidemic and a pandemic say how far it spreads, not where it came from."
         }
       ]
     },
@@ -402,19 +379,16 @@ window.QUIZ = {
           "n": 3,
           "q": "Which scaly anteater is the most trafficked mammal in the world?",
           "a": "The pangolin.",
-          "keyword": true,
           "id": "r4q3",
-          "accept": [
-            "pangolin",
-            "scaly anteater",
-            "scaly pangolin"
+          "kind": "choice",
+          "choices": [
+            "The aardvark",
+            "The giant anteater",
+            "The armadillo",
+            "The pangolin"
           ],
-          "rejects": [
-            "aardvark",
-            "armadillo",
-            "hedgehog",
-            "porcupine"
-          ]
+          "answer": 3,
+          "why": "The other three are the insect-eaters people confuse it with."
         },
         {
           "n": 4,
@@ -508,21 +482,16 @@ window.QUIZ = {
           "n": 3,
           "q": "Who wrote The Little Prince, 1st published in 1943?",
           "a": "Antoine de Saint-Exupéry.",
-          "keyword": true,
           "id": "r5q3",
-          "accept": [
-            "antoine de saint exupery",
-            "saint exupery",
-            "exupery",
-            "saint ex"
+          "kind": "choice",
+          "choices": [
+            "Albert Camus",
+            "André Gide",
+            "Antoine de Saint-Exupéry",
+            "Marcel Proust"
           ],
-          "rejects": [
-            "voltaire",
-            "albert camus",
-            "camus",
-            "victor hugo",
-            "george orwell"
-          ]
+          "answer": 2,
+          "why": "The one answer nobody should lose a point to over an accent or a hyphen."
         },
         {
           "n": 4,
@@ -923,26 +892,18 @@ window.QUIZ = {
         },
         {
           "n": 3,
-          "q": "Roughly how many wild elephants live in Sri Lanka: 600, 6,000 or 60,000?",
-          "a": "About 6,000. A 2011 count found 5,879, the highest density of elephants in Asia.",
-          "kind": "number",
-          "number": 6000,
-          "tolerance": 0,
+          "q": "Roughly how many wild elephants live in Sri Lanka?",
+          "a": "About 7,500.",
+          "kind": "choice",
           "id": "r8q3",
-          "samples": [
-            "6000",
-            "6,000",
-            "six thousand",
-            "about 6000",
-            "5,879"
+          "choices": [
+            "750",
+            "7,500",
+            "75,000",
+            "750,000"
           ],
-          "rejects": [
-            "600",
-            "60,000",
-            "6",
-            "6 million"
-          ],
-          "percent": 5
+          "answer": 1,
+          "why": "A 2024 Wildlife Department survey counted at least 7,451 wild elephants, up from 5,879 in 2011."
         },
         {
           "n": 4,

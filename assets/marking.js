@@ -161,6 +161,15 @@
     return null;
   }
 
+  /* Does this text open with a number? "60,000" and "six thousand" do; "the
+     2011 count" does not, which is how an explanation is told from a claim. */
+  function startsWithNumber(text) {
+    var t = String(text == null ? '' : text).trim();
+    if (/^-?\d/.test(t)) return true;
+    var head = t.split(/[\s,.;:!?]+/)[0].toLowerCase().replace(/[^a-z-]/g, '');
+    return WORDS[head] !== undefined;
+  }
+
   /* Every distinct number an answer names. A question whose answer is one
      number cannot be answered with two: "6,000 and 60,000" names two values,
      and reading the first one would mark a guess that names the wrong one too. */
@@ -217,6 +226,17 @@
     /* "6,000" is one number, so its separator is not a place a clause turns. */
     given = given.replace(/(\d)[\u00A0,\u2009](?=\d{3}(?!\d))/g, '$1');
 
+    if (q.kind === 'choice') {
+      /* A pick is the option's position in the list, so it is right when it is
+         the answer's and wrong otherwise. Nothing else is read. */
+      var pick = typeof value === 'number' ? value : parseInt(String(value).trim(), 10);
+      if (isNaN(pick) || pick < 0 || pick >= q.choices.length) return { ok: false, how: 'no option picked' };
+      return {
+        ok: pick === q.answer,
+        how: 'option ' + (pick + 1) + ' of ' + q.choices.length + (pick === q.answer ? ' is the answer' : ', the answer is option ' + (q.answer + 1))
+      };
+    }
+
     var parts = clauses(given);
     /* What the answer actually asserts: everything outside a negated clause. */
     var positive = [];
@@ -251,9 +271,23 @@
       if (claim !== null) {
         for (var ni = claimAt + 1; ni < positiveTexts.length; ni++) {
           var next = String(positiveTexts[ni]).trim();
-          if (!/^(or|and|to|\/|actually|rather|sorry|no|i mean)\b/i.test(next)) break;
-          var others = numbersIn(next).filter(function (v) { return v !== said; });
+          if (!/^(or|and|to|but|\/|actually|rather|sorry|no|i mean)\b/i.test(next)) break;
+          var rest = next.replace(/^(or|and|to|but|\/|actually|rather|sorry|no|i mean)\b/i, '').trim();
+          if (!rest) {
+            /* "6,000, sorry, 600": the correction word stands on its own and the
+               number that follows is still the same claim. */
+            var follow = positiveTexts[ni + 1] ? String(positiveTexts[ni + 1]).trim() : '';
+            if (!startsWithNumber(follow)) break;
+            var nearer = numbersIn(follow).filter(function (v) { return v !== said; });
+            if (nearer.length) return { ok: false, how: 'more than one number: ' + [said].concat(nearer).join(' and ') };
+            break;
+          }
+          /* "and the 2011 count found 5,879" explains the answer; "or 60,000"
+             offers another one. Only the second is a competing claim. */
+          if (!startsWithNumber(rest)) break;
+          var others = numbersIn(rest).filter(function (v) { return v !== said; });
           if (others.length) return { ok: false, how: 'more than one number: ' + [said].concat(others).join(' and ') };
+          break;
         }
       }
       if (claim === null) return { ok: false, how: 'not a number' };

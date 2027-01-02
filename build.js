@@ -119,7 +119,12 @@ console.log('built', outFile, html.length, 'bytes;', Q.rounds.length, 'rounds,',
 const checkRows = Q.rounds.map((r) => r.questions.map((q) => {
   const codes = (list) => list.map((a) => '<code>' + esc(a) + '</code>').join(', ');
   const lines = [];
-  if (q.kind === 'number') lines.push('A number within ' + (q.percent ? q.percent + '%' : (q.tolerance || 0)) + ' of ' + q.number + '.');
+  if (q.kind === 'choice') {
+    /* A pick, not a typed answer: the row shows the four options with the right
+       one marked, and the line that explains it. */
+    lines.push('Picked from: ' + q.choices.map((c, i) => (i === q.answer ? '<strong>' + esc(c) + '</strong>' : esc(c))).join(' · ') + '.');
+    if (q.why) lines.push('Why: ' + esc(q.why));
+  } else if (q.kind === 'number') lines.push('A number within ' + (q.percent ? q.percent + '%' : (q.tolerance || 0)) + ' of ' + q.number + '.');
   else if (q.all) lines.push('Must mention: ' + q.all.map((g) => g.join(' or ')).join('; ') + '.');
   else lines.push((q.keyword ? 'Counts anywhere in the answer: ' : 'Counts as the whole answer: ') + codes(q.accept || []) + '.');
   if (q.samples) lines.push('Counts: ' + codes(q.samples) + '.');
@@ -131,7 +136,9 @@ const checkRows = Q.rounds.map((r) => r.questions.map((q) => {
   return `      <tr data-q="${q.id || ''}">
         <th scope="row"><span class="ck-round">R${r.n}</span> ${esc(q.q)}</th>
         <td><p class="ck-answer">${esc(q.a)}</p>${rule}</td>
-        <td><input type="text" class="ck-input" aria-label="Try an answer to round ${r.n} question ${q.n}"><span class="ck-out" aria-live="polite"></span><span class="ck-why" aria-hidden="true"></span></td>
+        <td>${q.kind === 'choice'
+          ? '<span class="ck-note">Picked in the quiz, not typed.</span>'
+          : '<input type="text" class="ck-input" aria-label="Try an answer to round ' + r.n + ' question ' + q.n + '"><span class="ck-out" aria-live="polite"></span><span class="ck-why" aria-hidden="true"></span>'}</td>
       </tr>`;
 }).join('\n')).join('\n');
 
