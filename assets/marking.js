@@ -226,6 +226,17 @@
     /* "6,000" is one number, so its separator is not a place a clause turns. */
     given = given.replace(/(\d)[\u00A0,\u2009](?=\d{3}(?!\d))/g, '$1');
 
+    if (q.kind === 'choice') {
+      /* A pick is the option's position in the list, so it is right when it is
+         the answer's and wrong otherwise. Nothing else is read. */
+      var pick = typeof value === 'number' ? value : parseInt(String(value).trim(), 10);
+      if (isNaN(pick) || pick < 0 || pick >= q.choices.length) return { ok: false, how: 'no option picked' };
+      return {
+        ok: pick === q.answer,
+        how: 'option ' + (pick + 1) + ' of ' + q.choices.length + (pick === q.answer ? ' is the answer' : ', the answer is option ' + (q.answer + 1))
+      };
+    }
+
     var parts = clauses(given);
     /* What the answer actually asserts: everything outside a negated clause. */
     var positive = [];
