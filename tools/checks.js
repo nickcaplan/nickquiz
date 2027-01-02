@@ -238,7 +238,10 @@ const cases = {
     ['r8q3', '6,000 or 60,000', false],
     ['r4q2', 'three or four', false],
     ['r4q2', '2 or 3', false],
-    ['r8q4', '1996 or 1997', false]
+    ['r8q4', '1996 or 1997', false],
+    ['r8q3', '6,000, or 60,000', false],
+    ['r8q4', '1996, or 1997', false],
+    ['r8q3', '6,000. Actually 600.', false]
   ],
   'an idiom counts in any wording of its meaning': [
     ['r6q1', 'it costs an arm and a leg', true],
