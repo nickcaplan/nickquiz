@@ -457,9 +457,6 @@ window.QUIZ = {
             ],
             [
               "star"
-            ],
-            [
-              "red"
             ]
           ],
           "id": "r7q2"
