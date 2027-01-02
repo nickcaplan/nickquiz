@@ -146,11 +146,17 @@
   }
 
   function nearestRound() {
+    /* The play view hides the tie-breakers and the spares. A hidden section has a
+       zero rect, which would always look like the nearest one, so the strip would
+       read "Spare questions" as current from the first scroll. Only what is shown
+       can be current. */
+    var shown = rounds.filter(function (s) { return !s.hidden && s.offsetParent !== null; });
+    if (!shown.length) return null;
     var offset = barHeight();
-    var best = rounds[0];
+    var best = shown[0];
     var atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 4;
-    if (atBottom) return rounds[rounds.length - 1];
-    rounds.forEach(function (s) {
+    if (atBottom) return shown[shown.length - 1];
+    shown.forEach(function (s) {
       /* a jump puts the section top level with the sticky row, so 1px of slack marks it current */
       if (s.getBoundingClientRect().top - offset <= 1) best = s;
     });
