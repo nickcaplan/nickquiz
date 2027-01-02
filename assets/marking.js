@@ -236,13 +236,25 @@
          numbers names no single value, so "6,000 and 60,000" is turned away
          rather than read as whichever came first. Saying the same number twice
          ("6,000, i.e. 6000") is still one number. */
-      var said = null, claim = null;
+      var said = null, claim = null, claimAt = -1;
       for (var ci = 0; ci < positiveTexts.length && claim === null; ci++) {
         var nums = numbersIn(positiveTexts[ci]);
         if (!nums.length) continue;
         if (nums.length > 1) return { ok: false, how: 'more than one number: ' + nums.join(' and ') };
         claim = positiveTexts[ci];
+        claimAt = ci;
         said = nums[0];
+      }
+      /* A comma before "or", "and", "to" or a slash does not turn the answer
+         into a new claim: "6,000, or 60,000" offers two numbers, and so does a
+         correction ("6,000. Actually 600."). Both are refused. */
+      if (claim !== null) {
+        for (var ni = claimAt + 1; ni < positiveTexts.length; ni++) {
+          var next = String(positiveTexts[ni]).trim();
+          if (!/^(or|and|to|\/|actually|rather|sorry|no|i mean)\b/i.test(next)) break;
+          var others = numbersIn(next).filter(function (v) { return v !== said; });
+          if (others.length) return { ok: false, how: 'more than one number: ' + [said].concat(others).join(' and ') };
+        }
       }
       if (claim === null) return { ok: false, how: 'not a number' };
       var n = parseNumber(claim);
