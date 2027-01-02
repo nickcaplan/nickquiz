@@ -111,16 +111,53 @@
 
       var row = document.createElement('div');
       row.className = 'ans';
-      var input = document.createElement('input');
-      input.type = 'text';
-      input.className = 'ans-input';
-      input.autocomplete = 'off';
-      input.setAttribute('autocapitalize', 'sentences');
-      input.spellcheck = false;
-      if (q.kind === 'number') input.setAttribute('inputmode', 'numeric');
-      input.setAttribute('aria-label', 'Your answer to ' + qt.textContent);
-      input.placeholder = 'Your answer';
-      row.appendChild(input);
+      var input = null, group = null, radios = [];
+      if (q.kind === 'choice') {
+        /* A question with options is picked, not typed: real radios so the
+           arrow keys work and a screen reader reads one group of four. */
+        if (!qt.id) qt.id = id + '-q';
+        group = document.createElement('div');
+        group.className = 'mc' + (q.choices.every(function (c) { return c.length <= 24; }) ? ' is-short' : '');
+        group.setAttribute('role', 'radiogroup');
+        group.setAttribute('aria-labelledby', qt.id);
+        q.choices.forEach(function (text, i) {
+          var label = document.createElement('label');
+          label.className = 'mc-opt';
+          var radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.className = 'mc-radio';
+          radio.name = id;
+          radio.value = String(i);
+          var key = document.createElement('span');
+          key.className = 'mc-k';
+          key.setAttribute('aria-hidden', 'true');
+          key.textContent = 'ABCD'[i] || String(i + 1);
+          var word = document.createElement('span');
+          word.className = 'mc-t';
+          word.textContent = text;
+          label.appendChild(radio);
+          label.appendChild(key);
+          label.appendChild(word);
+          group.appendChild(label);
+          radios.push({ radio: radio, label: label, key: key, letter: 'ABCD'[i] || String(i + 1) });
+          radio.addEventListener('change', function () {
+            radios.forEach(function (r) { r.label.classList.toggle('is-picked', r.radio.checked); });
+            syncGo();
+          });
+        });
+        row.appendChild(group);
+      } else {
+        input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'ans-input';
+        input.autocomplete = 'off';
+        input.setAttribute('autocapitalize', 'sentences');
+        input.spellcheck = false;
+        if (q.kind === 'number') input.setAttribute('inputmode', 'numeric');
+        input.setAttribute('aria-label', 'Your answer to ' + qt.textContent);
+        input.placeholder = 'Your answer';
+        row.appendChild(input);
+      }
       li.appendChild(row);
 
       var mark = document.createElement('p');
@@ -133,6 +170,10 @@
         mark.textContent = '';
         mark.className = 'ans-mark';
         li.classList.remove('is-right', 'is-wrong');
+        if (group) {
+          renderChoice(a);
+          return;
+        }
         if (!a) { input.disabled = false; input.placeholder = 'Your answer'; return; }
         input.value = a.raw || '';
         input.placeholder = '';
@@ -167,7 +208,68 @@
         }
       }
 
-      items.push({ q: q, input: input, render: render, id: id });
+      /* A choice question has a pick rather than a typed answer, so the round
+         reads its value through one function either way. */
+      function picked() {
+        var on = group.querySelector('input:checked');
+        return on ? Number(on.value) : null;
+      }
+
+      function hasAnswer() {
+        return group ? picked() !== null : !!(input.value || '').trim();
+      }
+
+      function readAnswer() {
+        if (!group) return { raw: (input.value || '').trim() };
+        var pick = picked();
+        return pick === null ? { raw: '', pick: null } : { raw: q.choices[pick], pick: pick };
+      }
+
+      function renderChoice(a) {
+        var counted = a ? counts(a) : false;
+        var picked_ = a && typeof a.pick === 'number' ? a.pick : null;
+        group.setAttribute('data-marked', a ? 'true' : 'false');
+        radios.forEach(function (r, i) {
+          var isAnswer = a && i === q.answer;
+          var isPick = a && picked_ === i;
+          var isMiss = !!(a && isPick && !counted);
+          r.label.classList.toggle('is-picked', !!isPick && !a);
+          r.label.classList.toggle('is-answer', !!isAnswer);
+          r.label.classList.toggle('is-miss', isMiss);
+          r.label.classList.toggle('is-quiet', !!a && !isAnswer && !isPick);
+          r.key.textContent = isAnswer ? '\u2713' : isMiss ? '\u2715' : r.letter;
+          r.radio.disabled = !!a;
+          r.radio.checked = !!isPick;
+        });
+        if (!a) { return; }
+        if (a.blank) {
+          mark.classList.add('is-blank');
+          mark.textContent = 'No answer. ' + q.a;
+          li.classList.add('is-wrong');
+          return;
+        }
+        mark.classList.add(counted ? 'is-right' : 'is-wrong');
+        mark.textContent = (a.over ? 'Counted. ' : counted ? 'Right. ' : 'Not quite. ') + (counted ? (q.why || q.a) : q.a + (q.why ? ' ' + q.why : ''));
+        li.classList.toggle('is-right', counted);
+        li.classList.toggle('is-wrong', !counted);
+        if (!a.ok) {
+          var over = document.createElement('button');
+          over.type = 'button';
+          over.className = 'count-it' + (a.over ? ' is-on' : '');
+          over.textContent = a.over ? 'Undo' : 'Count it';
+          over.setAttribute('aria-label', (a.over ? 'Undo counting ' : 'Count ') + 'the answer to question ' + q.n);
+          over.addEventListener('click', function () {
+            a.over = !a.over;
+            keep();
+            render();
+            paint();
+            showRoundScore();
+          });
+          mark.appendChild(over);
+        }
+      }
+
+      items.push({ q: q, input: input, group: group, render: render, id: id, hasAnswer: hasAnswer, readAnswer: readAnswer });
     });
 
     var foot = document.createElement('div');
@@ -186,7 +288,7 @@
 
     function typed() {
       return items.some(function (it) {
-        return !saved[it.id] && (it.input.value || '').trim();
+        return !saved[it.id] && it.hasAnswer();
       });
     }
 
@@ -212,9 +314,13 @@
       if (marked()) return;
       items.forEach(function (it) {
         if (saved[it.id]) return;
-        var raw = (it.input.value || '').trim();
-        if (raw) saved[it.id] = { raw: raw, ok: M.mark(it.q, raw).ok === true };
-        else saved[it.id] = { raw: '', ok: false, blank: true };
+        var read = it.readAnswer();
+        var has = it.group ? typeof read.pick === 'number' : !!read.raw;
+        if (has) {
+          saved[it.id] = { raw: read.raw, pick: read.pick, ok: M.mark(it.q, it.group ? read.pick : read.raw).ok === true };
+        } else {
+          saved[it.id] = { raw: '', ok: false, blank: true };
+        }
       });
       keep();
       renderAll();
@@ -224,7 +330,7 @@
       section.scrollIntoView({ block: 'start' });
     });
 
-    items.forEach(function (it) { it.input.addEventListener('input', syncGo); });
+    items.forEach(function (it) { if (it.input) it.input.addEventListener('input', syncGo); });
     renderAll();
   }
 
