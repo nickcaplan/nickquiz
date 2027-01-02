@@ -247,10 +247,14 @@
                 log('questions-only view has no way to open an answer',
                   main.querySelectorAll('summary, details').length === 0,
                   main.querySelectorAll('summary, details').length + ' disclosures');
+                /* A round is marked with one button, so the fields are what an
+                   answerable page has to carry: forty of them, and one mark
+                   button a round. */
                 log('questions-only view is answerable',
-                  main.querySelectorAll('form.ans input.ans-input').length === 40 &&
-                  main.querySelectorAll('form.ans button.ans-go').length === 40,
-                  main.querySelectorAll('form.ans').length + ' answer boxes');
+                  main.querySelectorAll('.ans input.ans-input').length === 40 &&
+                  main.querySelectorAll('.round-go').length === 8,
+                  main.querySelectorAll('.ans-input').length + ' answer boxes, ' +
+                  main.querySelectorAll('.round-go').length + ' round buttons');
                 log('questions-only view drops the answer sheet link', qdoc.querySelectorAll('.sheet').length === 0);
                 log('questions-only view has no next-round cards between the rounds',
                   qdoc.querySelectorAll('.next').length === 0,
