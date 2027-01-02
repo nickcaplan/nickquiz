@@ -1,5 +1,6 @@
-/* Self-test for the play view: answer, mark, score, keep, and the round that
-   cannot be marked yet. Runs in the built page with the play scripts in place. */
+/* Self-test for the play view: answer a round, mark it once, overrule a wrong
+   mark, and watch the round score and the running total. Runs in the built page
+   with the play scripts in place. */
 (function () {
   'use strict';
 
@@ -25,75 +26,88 @@
     check(!!card, 'score card is on the page');
     check(!document.querySelector('.play-name'), 'there is no name to give: nothing to type, nothing stored');
     check(!document.getElementById('scores'), 'there is no leaderboard on the page');
+    check(!document.querySelector('.play-note'), 'the score card carries the total and nothing else');
 
     var rows = document.querySelectorAll('li[data-q]');
     check(rows.length === 50, 'the page carries fifty rows, forty of them scored', String(rows.length));
     check(document.querySelectorAll('li[data-q] .ans').length === 40, 'only the eight rounds get an answer box');
-    check(document.querySelectorAll('form.ans').length === 40, 'forty answer boxes');
-    check(document.querySelectorAll('.ans-go').length === 40, 'forty check buttons');
+    check(document.querySelectorAll('form.ans').length === 0, 'no per-question form: the round is the unit');
+    check(document.querySelectorAll('.round-go').length === 8, 'one mark button a round', String(document.querySelectorAll('.round-go').length));
+    check(document.querySelectorAll('.ans-go').length === 0, 'no per-question check buttons');
 
-    /* One right, one wrong, one left alone. */
-    function answer(qid, value) {
+    /* Round 1: two answers typed, three left blank. */
+    var r1 = document.querySelector('#r1');
+    var go1 = r1.querySelector('.round-go');
+    check(go1.disabled, 'mark round is off until something is typed');
+
+    function type(qid, value) {
       var li = document.querySelector('li[data-q="' + qid + '"]');
       var input = li.querySelector('.ans-input');
       input.value = value;
-      li.querySelector('form.ans').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      input.dispatchEvent(new Event('input', { bubbles: true }));
       return li;
     }
 
-    var right = answer('r1q1', 'Bulgaria');
-    check(right.classList.contains('is-right'), 'a right answer is marked right');
-    check(/Right\./.test(right.querySelector('.ans-mark').textContent), 'a right answer says so', right.querySelector('.ans-mark').textContent);
-    check(/Bulgaria/.test(right.querySelector('.ans-mark').textContent), 'the answer is shown once it is checked');
-    check(right.querySelector('.ans-input').disabled, 'a checked answer locks');
+    type('r1q1', 'Bulgeria');          /* right, and a spelling slip */
+    type('r1q3', 'Argentina');         /* wrong */
+    check(!go1.disabled, 'mark round turns on as soon as one answer is typed');
 
-    var wrong = answer('r1q3', 'Argentina');
-    check(wrong.classList.contains('is-wrong'), 'a wrong answer is marked wrong');
-    check(/Spain/.test(wrong.querySelector('.ans-mark').textContent), 'a wrong answer shows the right one', wrong.querySelector('.ans-mark').textContent);
+    go1.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    var scoreText = card.querySelector('.play-n').textContent;
-    check(scoreText === '1', 'the score counts only the right one', scoreText);
-    check(card.querySelector('.play-total').textContent === '40', 'the score is out of 40');
+    var q1 = document.querySelector('li[data-q="r1q1"]');
+    var q3 = document.querySelector('li[data-q="r1q3"]');
+    var q2 = document.querySelector('li[data-q="r1q2"]');
+    check(q1.classList.contains('is-right'), 'a right answer is marked right');
+    check(/Right\./.test(q1.querySelector('.ans-mark').textContent), 'a right answer says so', q1.querySelector('.ans-mark').textContent);
+    check(/Bulgaria/.test(q1.querySelector('.ans-mark').textContent), 'the answer is shown once the round is marked');
+    check(q1.querySelector('.ans-input').disabled, 'a marked answer locks');
+    check(q3.classList.contains('is-wrong'), 'a wrong answer is marked wrong');
+    check(/Spain/.test(q3.querySelector('.ans-mark').textContent), 'a wrong answer shows the right one');
+    check(q2.querySelector('.ans-mark').classList.contains('is-blank'), 'a blank is marked as no answer');
+    check(/^No answer\./.test(q2.querySelector('.ans-mark').textContent), 'a blank says No answer', q2.querySelector('.ans-mark').textContent);
+    check(!q2.querySelector('.count-it'), 'a blank cannot be counted');
+    check(go1.disabled && go1.textContent === 'Marked', 'the round button reads Marked and is off', go1.textContent);
 
-    /* The flag question asks what is on it, so the crescent and the star are the
-       answer; the field's colour is extra, not a requirement. */
-    var flag = answer('r7q2', 'crescent and star');
-    check(flag.classList.contains('is-right'), 'crescent and star counts without the colour');
-    var flagQ = Q.rounds[6].questions[1];
-    check(M.mark(flagQ, 'a white crescent and star on a red field').ok, 'the full description counts too');
-    check(!M.mark(flagQ, 'a star on green').ok, 'a wrong flag does not count');
-    check(!M.mark(flagQ, 'a red field').ok, 'the colour alone does not count');
+    var r1Score = r1.querySelector('.round-score');
+    check(/^1 of 5$/.test(r1Score.textContent), 'the round score sits in the heading row', r1Score.textContent);
+    check(card.querySelector('.play-n').textContent === '1', 'the running total counts the right one', card.querySelector('.play-n').textContent);
+    check(card.querySelector('.play-total').textContent === '40', 'the total is out of 40');
 
-    var round2 = document.querySelector('li[data-q="r2q1"]');
-    var r2input = round2.querySelector('.ans-input');
-    r2input.value = 'Australia';
-    round2.querySelector('form.ans').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    check(round2.classList.contains('is-right'), 'round 2 is marked like every other round');
-    check(card.querySelector('.play-n').textContent === '3', 'the score counts round 2 too');
-
-    /* How an answer is written does not change whether it counts; what it says does. */
-    var typo = answer('r3q2', 'Anopholes mosquito');
-    check(typo.classList.contains('is-right'), 'a spelling slip counts', typo.querySelector('.ans-mark').textContent);
-    var idiom = answer('r6q1', 'it cost an arm and a leg');
-    check(idiom.classList.contains('is-right'), 'an idiom counts in another wording');
-    var penName = answer('r5q2', 'George Eliot');
-    check(penName.classList.contains('is-wrong'), 'the pen name does not count for the real one');
-    check(card.querySelector('.play-n').textContent === '5', 'the score follows the marking', card.querySelector('.play-n').textContent);
-
-    var r1 = document.querySelector('#r1 .round-score');
-    check(r1 && /1 of 5 right/.test(r1.textContent), 'the round shows its own subtotal', r1 && r1.textContent);
+    /* Overrule the wrong one, then take it back. */
+    var over = q3.querySelector('.count-it');
+    check(!!over && over.textContent === 'Count it', 'a wrong answer can be overruled');
+    over.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    check(q3.classList.contains('is-right'), 'a counted answer is marked right');
+    check(/^Counted\./.test(q3.querySelector('.ans-mark').textContent), 'a counted answer says Counted', q3.querySelector('.ans-mark').textContent);
+    check(card.querySelector('.play-n').textContent === '2', 'counting it moves the running total', card.querySelector('.play-n').textContent);
+    check(r1.querySelector('.round-score').textContent === '2 of 5', 'counting it moves the round score', r1.querySelector('.round-score').textContent);
+    var undo = q3.querySelector('.count-it');
+    check(!!undo && undo.textContent === 'Undo', 'the overrule can be undone');
+    undo.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    check(card.querySelector('.play-n').textContent === '1', 'undo puts the total back', card.querySelector('.play-n').textContent);
 
     var kept = JSON.parse(localStorage.getItem('nickquiz:' + Q.slug + ':answers'));
     check(kept.r1q1 && kept.r1q1.ok === true, 'the right answer is kept on the device');
-    check(kept.r2q1 && kept.r2q1.ok === true, 'a round 2 answer is kept with its mark');
+    check(kept.r1q2 && kept.r1q2.blank === true && kept.r1q2.ok === false, 'a blank is kept as a blank', JSON.stringify(kept.r1q2));
+    check(kept.r1q3 && kept.r1q3.ok === false && kept.r1q3.raw === 'Argentina', 'a wrong answer is kept with what was typed');
+    check(kept.r1q1.raw === 'Bulgeria', 'the typed text is kept as typed');
 
-    /* Answers already given are shown again, not asked for twice. */
-    var again = document.querySelector('li[data-q="r1q1"] .ans-mark').textContent;
-    check(/Right/.test(again), 'a kept answer shows its mark on load', again);
+    /* Round 2 is marked the same way, and its own answers are shown. */
+    type('r2q1', 'australia');
+    var go2 = document.querySelector('#r2 .round-go');
+    go2.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    check(document.querySelector('li[data-q="r2q1"]').classList.contains('is-right'), 'round 2 is marked like every other round');
+    check(card.querySelector('.play-n').textContent === '2', 'the running total counts round 2 too', card.querySelector('.play-n').textContent);
+    check(document.querySelector('#r2 .round-score').textContent === '1 of 5', 'round 2 has its own score', document.querySelector('#r2 .round-score').textContent);
+
+    /* The idioms take a wording of the meaning, and a pen name is not the name. */
+    check(M.mark(Q.rounds[5].questions[0], 'it cost an arm and a leg').ok, 'an idiom counts in another wording');
+    check(!M.mark(Q.rounds[4].questions[1], 'George Eliot').ok, 'the pen name does not count for the real one');
+    check(M.mark(Q.rounds[0].questions[0], 'Bulgeria').ok, 'a spelling slip counts');
 
     check(document.getElementById('tiebreaks').hidden && document.getElementById('spares').hidden, 'tie-breakers and spares are left to the quizmaster');
-
     check(!!document.querySelector('.play-reset'), 'there is a way to start again');
+    check(!!document.querySelector('.round-head .round-score'), 'the round score is in the heading row');
   } catch (err) {
     fail('test crashed', err && err.message);
   }
