@@ -144,11 +144,17 @@
 
   /* A phone keyboard lifts the page, and a pinned bar would sit over the field
      being typed in, so it steps aside while a field has focus. */
-  document.addEventListener('focusin', syncBar);
-  /* A click on Mark round blurs the field first. If the bar came back at that
-     moment it would sit under the pointer and swallow the click, so it waits for
-     the click to land before it returns. */
+  /* A click on Mark round blurs the answer field and then focuses the button. If
+     the bar came back at either moment it would sit under the pointer and swallow
+     the click, so it only ever hides at once and returns a beat later. */
   var showTimer = null;
+  document.addEventListener('focusin', function (e) {
+    if (!railBar) return;
+    if (e.target && /^(input|textarea)$/i.test(e.target.tagName)) {
+      clearTimeout(showTimer);
+      syncBar();
+    }
+  });
   document.addEventListener('focusout', function () {
     clearTimeout(showTimer);
     showTimer = setTimeout(syncBar, 250);
