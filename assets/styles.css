@@ -567,10 +567,24 @@ li.is-wrong .qt { color: var(--ink-quiet); }
 .check-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.95rem; }
 .check-table th, .check-table td { text-align: left; vertical-align: top; padding: 12px 8px; border-top: 1px solid var(--line); }
 .check-table thead th { color: var(--ink-quiet); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
-.check-table th[scope="row"] { width: 40%; font-weight: 400; }
+.check-table th[scope="row"] { width: 36%; font-weight: 400; }
+.check-table th:nth-child(3), .check-table td:nth-child(3) { width: 22%; }
+/* On a phone the three columns stack, so the try-it box is wide enough to type in. */
+@media (max-width: 720px) {
+  .check-table thead { display: none; }
+  .check-table, .check-table tbody, .check-table tr, .check-table th, .check-table td { display: block; width: auto; }
+  .check-table tr { padding: 14px 0; border-top: 1px solid var(--line); }
+  .check-table th, .check-table td { border-top: 0; padding: 0 0 6px; }
+  .check-table th[scope="row"], .check-table th:nth-child(3), .check-table td:nth-child(3) { width: auto; }
+  .check-table td:last-child { padding-bottom: 0; }
+}
 .ck-round { color: var(--accent); font-weight: 600; margin-right: 6px; }
 .ck-answer { margin: 0 0 4px; color: var(--accent-soft); }
 .ck-rule { margin: 0; color: var(--ink-quiet); font-size: 0.85rem; }
+.ck-rule + .ck-rule { margin-top: 4px; }
+.ck-rule-no { color: var(--ink-quiet); opacity: 0.75; }
+.ck-rule-no code { color: var(--ink-quiet); }
+.ck-why { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--ink-quiet); }
 .ck-rule code { color: var(--ink-dim); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
 .ck-input { width: 100%; min-height: 40px; padding: 8px 10px; font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 8px; }
 .ck-out { display: block; margin-top: 4px; font-size: 0.85rem; }
