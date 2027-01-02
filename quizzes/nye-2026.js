@@ -179,34 +179,18 @@ window.QUIZ = {
         },
         {
           "n": 5,
-          "q": "A total solar eclipse crosses southern Spain and North Africa on 2nd August 2027. Roughly how long does totality last at its longest: two, four or six minutes?",
-          "a": "Six minutes, about 6 minutes 22 seconds, near Luxor in Egypt. It is the longest over land this century.",
+          "q": "A total solar eclipse crosses southern Spain and North Africa on 2nd August 2027. Roughly how long does totality last at its longest?",
+          "a": "Six minutes.",
           "id": "r2q5",
-          "keyword": true,
-          "accept": [
-            "six minutes",
-            "6 minutes",
-            "six mins",
-            "6 mins",
-            "six min",
-            "6 min",
-            "six",
-            "6"
+          "kind": "choice",
+          "choices": [
+            "Two minutes",
+            "Four minutes",
+            "Six minutes",
+            "Ten minutes"
           ],
-          "veto": [
-            "hour",
-            "hours",
-            "day",
-            "days"
-          ],
-          "rejects": [
-            "two minutes",
-            "four minutes",
-            "two",
-            "four",
-            "2",
-            "4"
-          ]
+          "answer": 2,
+          "why": "About 6m22s near Luxor, the longest over land this century."
         }
       ]
     },
@@ -219,38 +203,32 @@ window.QUIZ = {
         {
           "n": 1,
           "q": "Which disease was certified eradicated worldwide in 1980, after a global vaccination campaign?",
-          "a": "Smallpox. The last naturally occurring case was in 1977.",
-          "keyword": true,
+          "a": "Smallpox.",
           "id": "r3q1",
-          "accept": [
-            "smallpox",
-            "small pox",
-            "variola"
+          "kind": "choice",
+          "choices": [
+            "Polio",
+            "Measles",
+            "Tuberculosis",
+            "Smallpox"
           ],
-          "rejects": [
-            "polio",
-            "measles",
-            "chickenpox",
-            "cowpox",
-            "malaria"
-          ]
+          "answer": 3,
+          "why": "Polio is the trap and is still endemic in Afghanistan and Pakistan; measles and TB are not eradicated either."
         },
         {
           "n": 2,
           "q": "Which genus of mosquito spreads malaria?",
           "a": "Anopheles.",
-          "keyword": true,
           "id": "r3q2",
-          "accept": [
-            "anopheles",
-            "anopheles mosquito",
-            "anopholes"
+          "kind": "choice",
+          "choices": [
+            "Anopheles",
+            "Aedes",
+            "Culex",
+            "Mansonia"
           ],
-          "rejects": [
-            "aedes",
-            "culex",
-            "tiger mosquito"
-          ]
+          "answer": 0,
+          "why": "Aedes carries yellow fever, dengue and Zika; Culex carries West Nile; Mansonia carries filariasis. Only Anopheles carries human malaria."
         },
         {
           "n": 3,
@@ -318,22 +296,17 @@ window.QUIZ = {
         {
           "n": 5,
           "q": "What is an infectious disease called when it passes from animals to humans?",
-          "a": "A zoonosis. Ebola and salmonellosis are both examples.",
-          "keyword": true,
+          "a": "A zoonosis.",
           "id": "r3q5",
-          "accept": [
-            "zoonosis",
-            "zoonotic",
-            "zoonoses",
-            "zoonotic disease"
+          "kind": "choice",
+          "choices": [
+            "A vector",
+            "An epidemic",
+            "A zoonosis",
+            "A pandemic"
           ],
-          "rejects": [
-            "epidemic",
-            "pandemic",
-            "endemic",
-            "vector borne",
-            "contagious"
-          ]
+          "answer": 2,
+          "why": "A vector is the carrier, not the disease; an epidemic and a pandemic say how far it spreads, not where it came from."
         }
       ]
     },
@@ -402,19 +375,16 @@ window.QUIZ = {
           "n": 3,
           "q": "Which scaly anteater is the most trafficked mammal in the world?",
           "a": "The pangolin.",
-          "keyword": true,
           "id": "r4q3",
-          "accept": [
-            "pangolin",
-            "scaly anteater",
-            "scaly pangolin"
+          "kind": "choice",
+          "choices": [
+            "The aardvark",
+            "The giant anteater",
+            "The armadillo",
+            "The pangolin"
           ],
-          "rejects": [
-            "aardvark",
-            "armadillo",
-            "hedgehog",
-            "porcupine"
-          ]
+          "answer": 3,
+          "why": "The other three are the insect-eaters people confuse it with."
         },
         {
           "n": 4,
@@ -439,20 +409,16 @@ window.QUIZ = {
           "n": 5,
           "q": "Which is the only mammal capable of sustained flight?",
           "a": "The bat.",
-          "keyword": true,
           "id": "r4q5",
-          "accept": [
-            "bat",
-            "bats",
-            "fruit bat"
+          "kind": "choice",
+          "choices": [
+            "The bat",
+            "The flying squirrel",
+            "The colugo",
+            "The sugar glider"
           ],
-          "rejects": [
-            "bird",
-            "flying squirrel",
-            "squirrel",
-            "owl",
-            "insect"
-          ]
+          "answer": 0,
+          "why": "The other three glide; none of them flies."
         }
       ]
     },
@@ -508,41 +474,31 @@ window.QUIZ = {
           "n": 3,
           "q": "Who wrote The Little Prince, 1st published in 1943?",
           "a": "Antoine de Saint-Exupéry.",
-          "keyword": true,
           "id": "r5q3",
-          "accept": [
-            "antoine de saint exupery",
-            "saint exupery",
-            "exupery",
-            "saint ex"
+          "kind": "choice",
+          "choices": [
+            "Albert Camus",
+            "André Gide",
+            "Antoine de Saint-Exupéry",
+            "Marcel Proust"
           ],
-          "rejects": [
-            "voltaire",
-            "albert camus",
-            "camus",
-            "victor hugo",
-            "george orwell"
-          ]
+          "answer": 2,
+          "why": "The one answer nobody should lose a point to over an accent or a hyphen."
         },
         {
           "n": 4,
           "q": "Who wrote One Hundred Years of Solitude (1967)?",
           "a": "Gabriel García Márquez.",
-          "keyword": true,
           "id": "r5q4",
-          "accept": [
-            "gabriel garcia marquez",
-            "garcia marquez",
-            "marquez",
-            "gabo"
+          "kind": "choice",
+          "choices": [
+            "Jorge Luis Borges",
+            "Gabriel García Márquez",
+            "Mario Vargas Llosa",
+            "Julio Cortázar"
           ],
-          "rejects": [
-            "borges",
-            "jorge luis borges",
-            "cortazar",
-            "isabel allende",
-            "vargas llosa"
-          ]
+          "answer": 1,
+          "why": "Two surnames and two accents, which is why it is a pick rather than a typed answer."
         },
         {
           "n": 5,
@@ -762,22 +718,16 @@ window.QUIZ = {
           "n": 1,
           "q": "Which strait runs through Istanbul and separates Europe from Asia?",
           "a": "The Bosphorus.",
-          "keyword": true,
           "id": "r7q1",
-          "accept": [
-            "bosphorus",
-            "bosporus",
-            "bosphorous",
-            "bosforus",
-            "bosphorus strait",
-            "strait of bosphorus"
+          "kind": "choice",
+          "choices": [
+            "The Dardanelles",
+            "The Golden Horn",
+            "The Sea of Marmara",
+            "The Bosphorus"
           ],
-          "rejects": [
-            "dardanelles",
-            "golden horn",
-            "sea of marmara",
-            "black sea"
-          ]
+          "answer": 3,
+          "why": "The Dardanelles is the other Turkish strait, the Golden Horn is the estuary in the city, and the Marmara is the sea between the two."
         },
         {
           "n": 2,
@@ -907,42 +857,31 @@ window.QUIZ = {
           "n": 2,
           "q": "Sri Lanka is one of the world's biggest tea producers. What is its tea sold as?",
           "a": "Ceylon tea.",
-          "keyword": true,
           "id": "r8q2",
-          "accept": [
-            "ceylon tea",
-            "ceylon"
+          "kind": "choice",
+          "choices": [
+            "Ceylon tea",
+            "Assam tea",
+            "Darjeeling tea",
+            "Nilgiri tea"
           ],
-          "rejects": [
-            "assam",
-            "darjeeling",
-            "english breakfast",
-            "lipton",
-            "green tea"
-          ]
+          "answer": 0,
+          "why": "The other three are Indian."
         },
         {
           "n": 3,
-          "q": "Roughly how many wild elephants live in Sri Lanka: 600, 6,000 or 60,000?",
-          "a": "About 6,000. A 2011 count found 5,879, the highest density of elephants in Asia.",
-          "kind": "number",
-          "number": 6000,
-          "tolerance": 0,
+          "q": "Roughly how many wild elephants live in Sri Lanka?",
+          "a": "About 6,000.",
+          "kind": "choice",
           "id": "r8q3",
-          "samples": [
-            "6000",
-            "6,000",
-            "six thousand",
-            "about 6000",
-            "5,879"
-          ],
-          "rejects": [
+          "choices": [
             "600",
             "60,000",
-            "6",
-            "6 million"
+            "6,000",
+            "600,000"
           ],
-          "percent": 5
+          "answer": 2,
+          "why": "A 2011 count found 5,879, the highest density of elephants in Asia."
         },
         {
           "n": 4,
