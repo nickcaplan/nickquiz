@@ -871,17 +871,17 @@ window.QUIZ = {
         {
           "n": 3,
           "q": "Roughly how many wild elephants live in Sri Lanka?",
-          "a": "About 6,000.",
+          "a": "About 7,500.",
           "kind": "choice",
           "id": "r8q3",
           "choices": [
-            "600",
-            "60,000",
-            "6,000",
-            "600,000"
+            "750",
+            "7,500",
+            "75,000",
+            "750,000"
           ],
-          "answer": 2,
-          "why": "A 2011 count found 5,879, the highest density of elephants in Asia."
+          "answer": 1,
+          "why": "A 2024 Wildlife Department survey counted at least 7,451 wild elephants, up from 5,879 in 2011."
         },
         {
           "n": 4,
