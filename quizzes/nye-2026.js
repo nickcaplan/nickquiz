@@ -203,17 +203,21 @@ window.QUIZ = {
         {
           "n": 1,
           "q": "Which disease was certified eradicated worldwide in 1980, after a global vaccination campaign?",
-          "a": "Smallpox.",
+          "a": "Smallpox. The last naturally occurring case was in 1977.",
+          "keyword": true,
           "id": "r3q1",
-          "kind": "choice",
-          "choices": [
-            "Polio",
-            "Measles",
-            "Tuberculosis",
-            "Smallpox"
+          "accept": [
+            "smallpox",
+            "small pox",
+            "variola"
           ],
-          "answer": 3,
-          "why": "Polio is the trap and is still endemic in Afghanistan and Pakistan; measles and TB are not eradicated either."
+          "rejects": [
+            "polio",
+            "measles",
+            "chickenpox",
+            "cowpox",
+            "malaria"
+          ]
         },
         {
           "n": 2,
@@ -409,16 +413,20 @@ window.QUIZ = {
           "n": 5,
           "q": "Which is the only mammal capable of sustained flight?",
           "a": "The bat.",
+          "keyword": true,
           "id": "r4q5",
-          "kind": "choice",
-          "choices": [
-            "The bat",
-            "The flying squirrel",
-            "The colugo",
-            "The sugar glider"
+          "accept": [
+            "bat",
+            "bats",
+            "fruit bat"
           ],
-          "answer": 0,
-          "why": "The other three glide; none of them flies."
+          "rejects": [
+            "bird",
+            "flying squirrel",
+            "squirrel",
+            "owl",
+            "insect"
+          ]
         }
       ]
     },
@@ -489,16 +497,21 @@ window.QUIZ = {
           "n": 4,
           "q": "Who wrote One Hundred Years of Solitude (1967)?",
           "a": "Gabriel García Márquez.",
+          "keyword": true,
           "id": "r5q4",
-          "kind": "choice",
-          "choices": [
-            "Jorge Luis Borges",
-            "Gabriel García Márquez",
-            "Mario Vargas Llosa",
-            "Julio Cortázar"
+          "accept": [
+            "gabriel garcia marquez",
+            "garcia marquez",
+            "marquez",
+            "gabo"
           ],
-          "answer": 1,
-          "why": "Two surnames and two accents, which is why it is a pick rather than a typed answer."
+          "rejects": [
+            "borges",
+            "jorge luis borges",
+            "cortazar",
+            "isabel allende",
+            "vargas llosa"
+          ]
         },
         {
           "n": 5,
@@ -718,16 +731,22 @@ window.QUIZ = {
           "n": 1,
           "q": "Which strait runs through Istanbul and separates Europe from Asia?",
           "a": "The Bosphorus.",
+          "keyword": true,
           "id": "r7q1",
-          "kind": "choice",
-          "choices": [
-            "The Dardanelles",
-            "The Golden Horn",
-            "The Sea of Marmara",
-            "The Bosphorus"
+          "accept": [
+            "bosphorus",
+            "bosporus",
+            "bosphorous",
+            "bosforus",
+            "bosphorus strait",
+            "strait of bosphorus"
           ],
-          "answer": 3,
-          "why": "The Dardanelles is the other Turkish strait, the Golden Horn is the estuary in the city, and the Marmara is the sea between the two."
+          "rejects": [
+            "dardanelles",
+            "golden horn",
+            "sea of marmara",
+            "black sea"
+          ]
         },
         {
           "n": 2,
@@ -857,16 +876,19 @@ window.QUIZ = {
           "n": 2,
           "q": "Sri Lanka is one of the world's biggest tea producers. What is its tea sold as?",
           "a": "Ceylon tea.",
+          "keyword": true,
           "id": "r8q2",
-          "kind": "choice",
-          "choices": [
-            "Ceylon tea",
-            "Assam tea",
-            "Darjeeling tea",
-            "Nilgiri tea"
+          "accept": [
+            "ceylon tea",
+            "ceylon"
           ],
-          "answer": 0,
-          "why": "The other three are Indian."
+          "rejects": [
+            "assam",
+            "darjeeling",
+            "english breakfast",
+            "lipton",
+            "green tea"
+          ]
         },
         {
           "n": 3,
